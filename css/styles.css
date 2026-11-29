@@ -339,3 +339,5 @@ body.dark .pkfk-feedback[data-kind="error"]{background:#482c32;color:#ffc0b8}
 body.dark .course-auth-card{background:var(--surface)}
 body.dark .course-auth-tabs{background:var(--surface-2)}
 @media(max-width:520px){.course-auth-card{border-radius:16px}.saved-label{max-width:110px;white-space:normal;line-height:1.2}.logout-course{padding:6px 7px}}
+
+.course-auth[hidden],.app-shell[hidden]{display:none!important}
