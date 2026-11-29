@@ -78,7 +78,7 @@ function persistCourseProgress(){
   if(error)console.error("No se pudo guardar el progreso:",error.message);
  });
 }
-function updateProgress(){const n=completed.size,p=Math.round(n/8*100);$("#progressPercent").textContent=p+"%";$("#progressBar").style.width=p+"%";$("#progressText").textContent=n+" de 8 clases completadas";$$(".lesson-link").forEach((el,i)=>{el.querySelector(".lesson-number").classList.toggle("done",completed.has(i));el.querySelector(".lesson-state").textContent=completed.has(i)?"✓":i===currentLesson?"●":"○"})}
+function updateProgress(){const n=completed.size,p=Math.round(n/8*100);$("#progressPercent").textContent=p+"%";$("#progressBar").style.width=p+"%";$("#progressText").textContent=n+" de 8 clases completadas";const num=$("#currentLessonNumber"),name=$("#currentLessonName"),hint=$("#currentLessonHint");if(num)num.innerHTML=String(currentLesson+1).padStart(2,"0")+" <small class=\"muted-strong\">/ 08</small>";if(name)name.textContent=lessonData[currentLesson].title;if(hint)hint.textContent=completed.has(currentLesson)?"Clase completada":n===0?"Tu primera clase te espera":"Retoma tu aprendizaje";$(".lesson-link").forEach((el,i)=>{el.querySelector(".lesson-number").classList.toggle("done",completed.has(i));el.querySelector(".lesson-state").textContent=completed.has(i)?"✓":i===currentLesson?"●":"○"})}
 function openLesson(i){currentLesson=Math.max(0,Math.min(7,i));$("[data-view=\"inicio\"]").classList.remove("active");answers={};submitted=false;$("#homeView").classList.remove("active");$("#lessonView").classList.add("active");$("#crumbCurrent").textContent="Clase "+String(i+1).padStart(2,"0");$("#lessonEyebrow").textContent=lessonData[i].eyebrow;$("#lessonTitle").innerHTML=lessonData[i].title.replace(/(relacional|foráneas|tablas|entidad-relación|Normalización|restricciones|JOIN|integrador)/i,"<em>$1.</em>");$("#lessonIntro").textContent=lessonData[i].intro;$("#lessonTime").textContent=lessonData[i].time;$("#lessonContent").classList.toggle("future-lesson",i>0);if(i===0){$("#lessonContent").innerHTML=firstLessonMarkup}else{$("#lessonContent").innerHTML=buildComingLesson(i)}renderQuiz();updateProgress();persistCourseProgress();$(".lesson-link").forEach((el,j)=>el.classList.toggle("active",j===i));$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
 function buildComingLesson(i){const content=[
 ["La identidad de cada registro","Una tabla necesita una forma confiable de distinguir una fila de todas las demás. Para eso usamos una clave primaria (PK). Una clave foránea (FK) permite referenciar una fila de otra tabla y mantener la integridad referencial.","Ejemplo: usuarios.id_usuario es PK. En pedidos, id_usuario es FK que apunta a usuarios.id_usuario.","PK: identifica la fila en su propia tabla. FK: referencia una clave de otra tabla. Una FK puede repetirse; una PK no."],
@@ -124,7 +124,7 @@ async function openCourseFor(user){
  $("#courseUserAvatar").textContent=(user.user_metadata?.full_name||user.email||"E").trim().charAt(0).toUpperCase();
  updateProgress();
  const next=[...Array(8).keys()].find(i=>!completed.has(i));
- $("#continueBtn").textContent=completed.size===8?"Repasar el curso →":"Continuar aprendiendo →";
+ $("#continueBtn").textContent=completed.size===0?"Comenzar curso →":completed.size===8?"Repasar el curso →":"Continuar clase "+String(currentLesson+1).padStart(2,"0")+" →";
  if(status)status.textContent="Progreso sincronizado";
  courseOpening=false;
 }
