@@ -228,3 +228,9 @@ body.dark .quiz-option.incorrect{color:#ffaaaa}
   .hero h1{font-size:32px}
   .view{padding-left:12px;padding-right:12px}
 }
+
+@media(max-width:760px){
+  .lesson-aside{display:grid;position:static;margin-top:16px}
+  .lesson-aside .aside-card:first-child,.lesson-aside .note-card{display:none}
+  .lesson-aside .next-card{display:block}
+}
