@@ -358,3 +358,10 @@ body.dark .course-auth-tabs{background:var(--surface-2)}
 .add-test-user-row .course-auth-submit{width:auto;margin:0;padding:0 16px;white-space:nowrap}
 body.dark .test-user-option{background:var(--surface)}
 @media(max-width:420px){.add-test-user-row{flex-direction:column}.add-test-user-row .course-auth-submit{width:100%;min-height:44px}}
+
+/* Usuarios y asignaciones de cursos desde Supabase */
+.test-user-row{display:grid;gap:7px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.test-user-row .test-user-option{border:0;padding:5px;background:transparent}
+.test-user-course-label{display:flex;align-items:center;gap:10px;justify-content:space-between;color:var(--muted);font-size:11px}
+.test-user-course-label select{max-width:65%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);font:inherit}
+.test-user-empty{padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px;text-align:center}
