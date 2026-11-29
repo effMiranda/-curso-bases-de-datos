@@ -62,12 +62,22 @@ const quizzes=[
 let currentLesson=0;
 let answers={};
 let submitted=false;
-const completed=new Set(JSON.parse(localStorage.getItem("datalab-completed")||"[]"));
+let completed=new Set(JSON.parse(localStorage.getItem("datalab-completed")||"[]"));
+let supabaseClient=null,currentUser=null,quizScores={},reflections={},courseOpening=false;
 const $=s=>document.querySelector(s);
 const $$=s=>document.querySelectorAll(s);
 const firstLessonMarkup=$("#lessonContent").innerHTML;
 function showToast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
-function saveProgress(){localStorage.setItem("datalab-completed",JSON.stringify([...completed]));updateProgress()}
+function saveProgress(){localStorage.setItem("datalab-completed",JSON.stringify([...completed]));updateProgress();persistCourseProgress()}
+function persistCourseProgress(){
+ if(!currentUser||!supabaseClient)return;
+ const status=$("#courseSaveStatus");if(status)status.textContent="Guardando…";
+ const payload={user_id:currentUser.id,completed_lessons:[...completed],current_lesson:currentLesson,quiz_results:quizScores,reflections,updated_at:new Date().toISOString()};
+ supabaseClient.from("course_progress").upsert(payload,{onConflict:"user_id"}).then(({error})=>{
+  if(status)status.textContent=error?"Error al sincronizar":"Progreso sincronizado";
+  if(error)console.error("No se pudo guardar el progreso:",error.message);
+ });
+}
 function updateProgress(){const n=completed.size,p=Math.round(n/8*100);$("#progressPercent").textContent=p+"%";$("#progressBar").style.width=p+"%";$("#progressText").textContent=n+" de 8 clases completadas";$$(".lesson-link").forEach((el,i)=>{el.querySelector(".lesson-number").classList.toggle("done",completed.has(i));el.querySelector(".lesson-state").textContent=completed.has(i)?"✓":i===currentLesson?"●":"○"})}
 function openLesson(i){currentLesson=Math.max(0,Math.min(7,i));$("[data-view=\"inicio\"]").classList.remove("active");answers={};submitted=false;$("#homeView").classList.remove("active");$("#lessonView").classList.add("active");$("#crumbCurrent").textContent="Clase "+String(i+1).padStart(2,"0");$("#lessonEyebrow").textContent=lessonData[i].eyebrow;$("#lessonTitle").innerHTML=lessonData[i].title.replace(/(relacional|foráneas|tablas|entidad-relación|Normalización|restricciones|JOIN|integrador)/i,"<em>$1.</em>");$("#lessonIntro").textContent=lessonData[i].intro;$("#lessonTime").textContent=lessonData[i].time;$("#lessonContent").classList.toggle("future-lesson",i>0);if(i===0){$("#lessonContent").innerHTML=firstLessonMarkup}else{$("#lessonContent").innerHTML=buildComingLesson(i)}renderQuiz();updateProgress();$$(".lesson-link").forEach((el,j)=>el.classList.toggle("active",j===i));$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
 function buildComingLesson(i){const content=[
@@ -79,7 +89,7 @@ function buildComingLesson(i){const content=[
 ["Consultar varias tablas","SQL permite recuperar datos relacionados. JOIN combina filas usando una condición entre columnas.","INNER JOIN devuelve coincidencias. LEFT JOIN conserva todas las filas de la tabla izquierda y agrega coincidencias cuando existen.","Comprueba siempre la cardinalidad: un JOIN puede multiplicar filas si la relación es uno a muchos."],
 ["Diseña antes de implementar","En el proyecto final analizarás un caso, identificarás entidades, atributos, claves, relaciones y reglas; luego llevarás el modelo a SQL.","Caso sugerido: operación de bodega con usuarios, órdenes, productos, totes y movimientos. Define qué representa cada registro y cómo se conectan.","Un buen diseño debe responder al negocio, evitar inconsistencias y permitir consultas útiles."]
 ][i-1];const sapExample=i===6?'<div class="content-block"><div class="block-kicker">04 / CASO DE OPERACIÓN · SAP</div><h2>Buscar productos por peso en SAP</h2><p>En un escenario SAP habitual, MARA contiene datos generales del material y MAKT sus descripciones. NTGEW representa peso neto, BRGEW peso bruto y GEWEI la unidad de medida.</p><pre class="sql-example"><code>SELECT M.MATNR, T.MAKTX, M.NTGEW, M.BRGEW, M.GEWEI\nFROM MARA M\nLEFT JOIN MAKT T\n  ON T.MATNR = M.MATNR\n AND T.SPRAS = &#39;S&#39;\nWHERE M.NTGEW BETWEEN 5 AND 10\n  AND M.GEWEI = &#39;KG&#39;\nORDER BY M.NTGEW;</code></pre><div class="insight"><span>✳</span><p><strong>Importante:</strong> ejemplo didáctico para SAP HANA. Tablas, campos, idioma, mandante y permisos dependen de la instalación. No ejecutes SQL directo contra producción sin autorización; en SAP GUI se suelen usar transacciones, reportes o vistas aprobadas.</p></div></div>':'';const architectureExample=i===7?'<div class="content-block"><div class="block-kicker">04 / EJEMPLO SIMPLE · PEDIDO DE BODEGA</div><h2>¿Cómo viaja un pedido?</h2><p>Imagina este pedido ficticio: el cliente solicita 2 productos. SAP registra el pedido y sus líneas; el sistema de bodega genera tareas; el picker confirma cantidades; el tote transporta los productos a la etapa siguiente; Validación revisa y el pedido continúa a despacho.</p><div class="table-demo"><div class="table-title">PEDIDO 45001 · EJEMPLO DIDÁCTICO</div><div class="table-scroll"><table><thead><tr><th>Producto</th><th>Cantidad</th><th>Peso unitario</th></tr></thead><tbody><tr><td>Producto A</td><td>4</td><td>2 kg</td></tr><tr><td>Producto B</td><td>1</td><td>6 kg</td></tr></tbody></table></div></div><p>Una consulta podría buscar productos por peso, otra revisar las líneas pendientes y otra relacionar el pedido con las tareas o movimientos. Los nombres de tablas reales dependen de la instalación de SAP y WMS de la empresa.</p></div><div class="content-block"><div class="block-kicker">05 / ARQUITECTURA · SAP + MYSQL</div><h2>Dos bases, responsabilidades distintas</h2><p>SAP puede utilizar SAP HANA u otro motor compatible. Una aplicación propia puede usar MySQL. No compiten: SAP puede seguir siendo el sistema oficial y la aplicación puede consumir datos mediante APIs, servicios OData, vistas CDS o integraciones autorizadas.</p><div class="definition-grid"><div><b>SAP</b><small>Pedidos, materiales, inventario y procesos oficiales.</small></div><div><b>MySQL</b><small>Datos de la aplicación complementaria, seguimiento o análisis propio.</small></div><div><b>Integración</b><small>Intercambio controlado, permisos y reglas claras de sincronización.</small></div></div><div class="insight"><span>✳</span><p><strong>Regla de oro:</strong> no duplicar sin control el dato maestro ni modificar la base productiva de SAP desde una aplicación externa.</p></div></div>':'';const pkfkLab=i===1?'<div class="content-block"><div class="block-kicker">03 / LABORATORIO INTERACTIVO</div><h2>Comprueba cómo trabajan PK y FK</h2><p>La PK identifica cada usuario. La FK de pedidos apunta a esa identidad. Agrega pedidos y usuarios, o prueba una referencia inválida.</p><div class="pkfk-lab" id="pkfkLab"><div class="pkfk-toolbar"><span class="pkfk-status"><i></i> BASE DE DATOS DE PRUEBA</span><span class="pkfk-counter" id="pkfkSummary">3 usuarios · 2 pedidos</span></div><div class="pkfk-tables"><section class="pkfk-table"><header><b>USUARIOS</b><small>PK · id_usuario</small></header><div class="pkfk-rows" id="pkfkUsers"><div><strong>1</strong><span>Pedro</span><em>PK</em></div><div><strong>2</strong><span>Juan</span><em>PK</em></div><div><strong>3</strong><span>María</span><em>PK</em></div></div></section><div class="pkfk-link">1 <span>──────▶</span> N</div><section class="pkfk-table orders"><header><b>PEDIDOS</b><small>FK · id_usuario</small></header><div class="pkfk-rows" id="pkfkOrders"><div><strong>101</strong><span>Usuario 1</span><em class="fk-tag">FK 1</em></div><div><strong>102</strong><span>Usuario 1</span><em class="fk-tag">FK 1</em></div></div></section></div><div class="pkfk-actions"><button type="button" id="pkfkAddOrder">+ Pedido para Pedro</button><button type="button" id="pkfkAddUser">+ Agregar usuario</button><button type="button" id="pkfkInvalid">Probar FK inválida</button><button type="button" class="subtle" id="pkfkReset">Reiniciar</button></div><p class="pkfk-feedback" id="pkfkFeedback" aria-live="polite">Dos pedidos pueden apuntar al mismo usuario: la FK puede repetirse.</p></div><div class="insight"><span>✳</span><p><strong>Qué debes recordar:</strong> la PK es única dentro de su tabla. La FK puede repetirse, pero debe apuntar a una clave válida (salvo que la relación permita NULL).</p></div></div>':'';return `${pkfkLab}<div class="content-block"><div class="block-kicker">01 / CONCEPTO CLAVE</div><h2>${content[0]}</h2><p>${content[1]}</p><div class="insight"><span>✳</span><p><strong>Idea central:</strong> ${content[2]}</p></div></div><div class="content-block"><div class="block-kicker">02 / EJEMPLO Y CRITERIO</div><h2>Llévalo a un caso real</h2><p>${content[3]}</p><div class="challenge"><span class="challenge-label">DESAFÍO</span><h3>Explícalo con tus palabras</h3><textarea id="reflection" placeholder="Escribe tu razonamiento aquí..."></textarea><div class="reflection-hint">No se califica. Practica tu criterio de diseño.</div></div></div>${sapExample}${architectureExample}<div class="content-block quiz-block"><div class="block-kicker">03 / COMPRUEBA LO APRENDIDO</div><h2>Evaluación de la clase ${String(i+1).padStart(2,"0")}</h2><p>Responde y revisa la explicación de cada pregunta.</p><div id="quizContainer"></div></div><div class="lesson-end"><button class="primary-btn" id="completeLesson">Marcar clase como completada <span>✓</span></button><span>Tu avance queda guardado en este dispositivo.</span></div>`}
-function renderQuiz(){const list=quizzes[currentLesson]||quizzes[0];$("#quizContainer").innerHTML=list.map((q,i)=>`<div class="quiz-question" data-q="${i}"><h3>${i+1}. ${q.q}</h3><div class="quiz-options">${q.a.map((a,j)=>`<label class="quiz-option"><input type="radio" name="q${i}" value="${j}" ${answers[i]===j?"checked":""} ${submitted?"disabled":""}><span>${a}</span></label>`).join("")}</div><div class="quiz-feedback" hidden></div></div>`).join("")+`<div class="quiz-actions"><button class="primary-btn" id="submitQuiz">${submitted?"Volver a intentar":"Corregir respuestas"} <span>→</span></button><span class="quiz-score" id="quizScore"></span></div>`;$("#quizContainer").querySelectorAll("input").forEach(input=>input.addEventListener("change",e=>{answers[Number(e.target.name.slice(1))]=Number(e.target.value)}));$("#submitQuiz").addEventListener("click",()=>{if(submitted){answers={};submitted=false;renderQuiz();return}if(Object.keys(answers).length<list.length){showToast("Responde todas las preguntas antes de corregir.");return}submitted=true;let score=0;list.forEach((q,i)=>{const el=$(`.quiz-question[data-q="${i}"]`),chosen=answers[i];el.querySelectorAll(".quiz-option").forEach((o,j)=>{if(j===q.c)o.classList.add("correct");if(j===chosen&&chosen!==q.c)o.classList.add("incorrect")});const fb=el.querySelector(".quiz-feedback");fb.hidden=false;fb.textContent=(chosen===q.c?"Correcto. ":"Revisa esta respuesta. ")+q.e;if(chosen===q.c)score++});$("#submitQuiz").textContent="Repetir evaluación";$("#quizScore").textContent=`Resultado: ${score}/${list.length}`;if(score===list.length)showToast("¡Excelente! Dominaste esta evaluación.");else showToast("Revisa las explicaciones y vuelve a intentarlo.")})}
+function renderQuiz(){const list=quizzes[currentLesson]||quizzes[0];$("#quizContainer").innerHTML=list.map((q,i)=>`<div class="quiz-question" data-q="${i}"><h3>${i+1}. ${q.q}</h3><div class="quiz-options">${q.a.map((a,j)=>`<label class="quiz-option"><input type="radio" name="q${i}" value="${j}" ${answers[i]===j?"checked":""} ${submitted?"disabled":""}><span>${a}</span></label>`).join("")}</div><div class="quiz-feedback" hidden></div></div>`).join("")+`<div class="quiz-actions"><button class="primary-btn" id="submitQuiz">${submitted?"Volver a intentar":"Corregir respuestas"} <span>→</span></button><span class="quiz-score" id="quizScore"></span></div>`;$("#quizContainer").querySelectorAll("input").forEach(input=>input.addEventListener("change",e=>{answers[Number(e.target.name.slice(1))]=Number(e.target.value)}));$("#submitQuiz").addEventListener("click",()=>{if(submitted){answers={};submitted=false;renderQuiz();return}if(Object.keys(answers).length<list.length){showToast("Responde todas las preguntas antes de corregir.");return}submitted=true;let score=0;list.forEach((q,i)=>{const el=$(`.quiz-question[data-q="${i}"]`),chosen=answers[i];el.querySelectorAll(".quiz-option").forEach((o,j)=>{if(j===q.c)o.classList.add("correct");if(j===chosen&&chosen!==q.c)o.classList.add("incorrect")});const fb=el.querySelector(".quiz-feedback");fb.hidden=false;fb.textContent=(chosen===q.c?"Correcto. ":"Revisa esta respuesta. ")+q.e;if(chosen===q.c)score++});$("#submitQuiz").textContent="Repetir evaluación";$("#quizScore").textContent=`Resultado: ${score}/${list.length}`;quizScores[currentLesson]={score,total:list.length,answers:{...answers},completedAt:new Date().toISOString()};persistCourseProgress();if(score===list.length)showToast("¡Excelente! Dominaste esta evaluación.");else showToast("Revisa las explicaciones y vuelve a intentarlo.")})}
 function showHome(){$("#lessonView").classList.remove("active");$("#homeView").classList.add("active");$("[data-view=\"inicio\"]").classList.add("active");$("#crumbCurrent").textContent="Panel principal";$("#sidebar").classList.remove("open");updateProgress();window.scrollTo({top:0,behavior:"smooth"})}
 document.addEventListener("click",e=>{const home=e.target.closest("[data-home], [data-view=\"inicio\"]");if(home){e.preventDefault();showHome();return}const l=e.target.closest("[data-lesson]");if(l){openLesson(Number(l.dataset.lesson));return}const c=e.target.closest("[data-open-lesson]");if(c)openLesson(Number(c.dataset.openLesson))});
 $("#continueBtn").addEventListener("click",()=>openLesson([...Array(8).keys()].find(i=>!completed.has(i))??0));
@@ -89,7 +99,69 @@ if(localStorage.getItem("datalab-theme")==="dark")document.body.classList.add("d
 document.addEventListener("click",e=>{if(e.target.closest("#completeLesson")){completed.add(currentLesson);saveProgress();$("#completionNote")?.replaceChildren(document.createTextNode("¡Clase completada! Tu avance quedó guardado."));showToast("Clase marcada como completada.");}});
 $("#nextLesson").addEventListener("click",()=>openLesson(Math.min(7,currentLesson+1)));
 updateProgress();
-// Mini laboratorio: relación uno a muchos
+// Acceso único y sincronización del curso con la misma cuenta Supabase del laboratorio.
+function courseAuthMessage(message,good=false){const el=$("#courseAuthMessage");if(el){el.textContent=message;el.style.color=good?"#168765":"#bd4c58"}}
+function setCourseAuthMode(mode){
+ $("[data-course-auth]").forEach(b=>b.classList.toggle("active",b.dataset.courseAuth===mode));
+ $("#courseSignupFields").hidden=mode!=="signup";
+ $("#courseAuthSubmit").textContent=mode==="signup"?"Crear cuenta":"Entrar al curso";
+ $("#coursePassword").autocomplete=mode==="signup"?"new-password":"current-password";
+ courseAuthMessage("");
+}
+$("[data-course-auth]").forEach(b=>b.addEventListener("click",()=>setCourseAuthMode(b.dataset.courseAuth)));
+async function openCourseFor(user){
+ if(courseOpening)return;courseOpening=true;currentUser=user;
+ const status=$("#courseSaveStatus");if(status)status.textContent="Cargando tu avance…";
+ const {data,error}=await supabaseClient.from("course_progress").select("*").eq("user_id",user.id).maybeSingle();
+ if(error){courseAuthMessage("No se pudo cargar tu avance: "+error.message);courseOpening=false;return}
+ if(data){
+  completed=new Set(data.completed_lessons||[]);
+  currentLesson=Number.isInteger(data.current_lesson)?Math.max(0,Math.min(7,data.current_lesson)):0;
+  quizScores=data.quiz_results||{};reflections=data.reflections||{};
+  localStorage.setItem("datalab-completed",JSON.stringify([...completed]));
+ }
+ $("#courseAuth").hidden=true;$("#courseApp").hidden=false;
+ $("#courseUserAvatar").textContent=(user.user_metadata?.full_name||user.email||"E").trim().charAt(0).toUpperCase();
+ updateProgress();
+ const next=[...Array(8).keys()].find(i=>!completed.has(i));
+ $("#continueBtn").textContent=completed.size===8?"Repasar el curso →":"Continuar aprendiendo →";
+ if(status)status.textContent="Progreso sincronizado";
+ courseOpening=false;
+}
+$("#courseAuthForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!supabaseClient){courseAuthMessage("No se pudo conectar con Supabase. Recarga la página.");return}
+ const mode=$("[data-course-auth]").find(b=>b.classList.contains("active"))?.dataset.courseAuth||"login";
+ const email=$("#courseEmail").value.trim(),password=$("#coursePassword").value;
+ $("#courseAuthSubmit").disabled=true;courseAuthMessage("Conectando…",true);
+ try{
+  if(mode==="signup"){
+   const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:$("#courseFullName").value.trim()}}});
+   if(error)throw error;
+   if(data.session)await openCourseFor(data.user);
+   else courseAuthMessage("Cuenta creada. Confirma tu correo y luego inicia sesión.",true);
+  }else{
+   const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+   if(error)throw error;await openCourseFor(data.user);
+  }
+ }catch(err){courseAuthMessage(err.message||"No se pudo iniciar sesión")}
+ finally{$("#courseAuthSubmit").disabled=false}
+});
+$("#courseLogout").addEventListener("click",async()=>{
+ await supabaseClient.auth.signOut();currentUser=null;$("#courseApp").hidden=true;$("#courseAuth").hidden=false;courseAuthMessage("Sesión cerrada.",true);
+});
+$("#courseUserAvatar").addEventListener("click",()=>showToast(currentUser?.email||"Cuenta DataLab"));
+document.addEventListener("change",e=>{
+ if(e.target.id==="reflection"){reflections[currentLesson]=e.target.value;persistCourseProgress()}
+});
+(async()=>{
+ const cfg=window.DATALAB_SUPABASE;
+ if(!window.supabase||!cfg?.url||!cfg?.publishableKey){courseAuthMessage("Falta la configuración de Supabase.");return}
+ supabaseClient=window.supabase.createClient(cfg.url,cfg.publishableKey);
+ const {data:{session},error}=await supabaseClient.auth.getSession();
+ if(error){courseAuthMessage("Error al recuperar la sesión: "+error.message);return}
+ if(session)await openCourseFor(session.user);
+})();
+ // Mini laboratorio: relación uno a muchos
 let demoOrderCount=2;
 function updateRelationDemo(){
   const orders=$("#demoOrders");
