@@ -10,30 +10,66 @@ const lessonData=[
 ];
 const quizzes=[
 [
-{q:"¿Qué representa una fila dentro de una tabla?",a:["Una entidad completa del sistema","Un registro o elemento concreto","El tipo de dato de una columna"],c:1,e:"Cada fila representa un registro individual."},
-{q:"¿Qué representa una columna?",a:["Una característica o atributo","Una relación entre bases de datos","Un conjunto de tablas"],c:0,e:"Las columnas definen los atributos que describen cada registro."},
-{q:"¿Por qué separar usuarios y pedidos?",a:["Para tener más tablas","Para evitar repetir datos del usuario en cada pedido","Porque SQL no permite tablas grandes"],c:1,e:"Separar entidades evita duplicidad y facilita mantener los datos consistentes."},
-{q:"En el ejemplo, ¿qué dato conecta pedidos con usuarios?",a:["El total","El nombre","id_usuario"],c:2,e:"id_usuario aparece como identificador en usuarios y referencia en pedidos."},
-{q:"¿Una base relacional permite relacionar distintas tablas?",a:["Sí, mediante valores y claves relacionadas","No, cada tabla funciona aislada","Solo si tienen las mismas columnas"],c:0,e:"Las relaciones conectan registros de distintas tablas mediante claves."}
+{q:"¿Qué representa una fila dentro de una tabla?",a:["Una entidad completa del sistema","Un registro o elemento concreto","El tipo de dato de una columna","Una relación entre dos bases"],c:1,e:"Cada fila representa un registro individual."},
+{q:"¿Qué representa una columna?",a:["Una característica o atributo","Una relación entre bases de datos","Un conjunto de tablas","Una consulta SQL"],c:0,e:"Las columnas definen los atributos que describen cada registro."},
+{q:"¿Por qué separar usuarios y pedidos?",a:["Para tener más tablas","Para evitar repetir datos del usuario en cada pedido","Porque SQL no permite tablas grandes","Para eliminar las claves"],c:1,e:"Separar entidades evita duplicidad y facilita mantener los datos consistentes."},
+{q:"En el ejemplo, ¿qué dato conecta pedidos con usuarios?",a:["El total","El nombre","id_usuario","La fecha"],c:2,e:"id_usuario aparece como identificador en usuarios y referencia en pedidos."},
+{q:"¿Una base relacional permite relacionar distintas tablas?",a:["Sí, mediante valores y claves relacionadas","No, cada tabla funciona aislada","Solo si tienen las mismas columnas","Solo si tienen el mismo número de filas"],c:0,e:"Las relaciones conectan registros de distintas tablas mediante claves."}
 ],
-[{q:"¿Cuál es la función principal de una PK?",a:["Identificar de forma única cada fila","Guardar varias direcciones","Permitir valores duplicados"],c:0,e:"Una PK identifica un registro de manera única y no admite NULL."},{q:"¿Qué es una FK?",a:["Una clave que siempre es texto","Una columna que referencia una clave candidata/única de otra tabla","Una copia de toda la tabla"],c:1,e:"Una FK mantiene una referencia válida hacia otra tabla."},{q:"¿Una PK puede repetirse?",a:["Sí","No"],c:1,e:"La unicidad es una propiedad esencial de la PK."}],
-[{q:"Un cliente puede tener muchos pedidos. ¿Qué relación es?",a:["1:1","1:N","N:M"],c:1,e:"Un cliente tiene muchos pedidos; cada pedido pertenece a un cliente."},{q:"Muchos alumnos pueden cursar muchos cursos. ¿Qué relación es?",a:["1:N","1:1","N:M"],c:2,e:"Ambos lados admiten múltiples registros; normalmente se resuelve con una tabla intermedia."},{q:"¿Cómo se implementa normalmente una relación N:M?",a:["Con una tabla intermedia","Duplicando las tablas","Con una columna de texto con todos los IDs"],c:0,e:"La tabla intermedia guarda las FK de ambas entidades."}],
-[{q:"¿Qué representa una entidad en un modelo ER?",a:["Un proceso SQL","Un objeto o concepto del dominio","Una contraseña"],c:1,e:"Una entidad es algo sobre lo que necesitamos almacenar información."}],
-[{q:"¿Qué busca la normalización?",a:["Aumentar la repetición","Reducir redundancia y anomalías","Eliminar todas las relaciones"],c:1,e:"La normalización organiza atributos y dependencias para reducir problemas de actualización."}],
-[{q:"¿Qué restricción impide valores nulos?",a:["NOT NULL","ORDER BY","GROUP BY"],c:0,e:"NOT NULL obliga a que el campo tenga un valor."}],
-[{q:"¿Qué hace INNER JOIN?",a:["Combina filas con coincidencia entre tablas","Borra registros duplicados","Crea una base de datos"],c:0,e:"INNER JOIN devuelve filas que cumplen la condición de unión."}],
-[{q:"¿Cuál es un buen primer paso antes de crear tablas?",a:["Escribir INSERT","Entender el problema y sus entidades","Crear columnas al azar"],c:1,e:"Primero se analiza el dominio, sus reglas y relaciones; después se modela."}]
+[
+{q:"¿Cuál es la función principal de una PK?",a:["Identificar de forma única cada fila","Guardar varias direcciones","Permitir valores duplicados","Ordenar automáticamente la tabla"],c:0,e:"Una PK identifica un registro de manera única y no admite NULL."},
+{q:"¿Qué es una FK?",a:["Una clave que siempre es texto","Una columna que referencia una clave única de otra tabla","Una copia de toda la tabla","Un índice para ordenar"],c:1,e:"Una FK mantiene una referencia válida hacia otra tabla."},
+{q:"¿Una PK puede repetirse?",a:["Sí, siempre","Solo cuando es numérica","No","Solo si la tabla está vacía"],c:2,e:"La unicidad es una propiedad esencial de la PK."},
+{q:"¿Puede repetirse el valor de una FK?",a:["Nunca","Sí, por ejemplo cuando varios pedidos pertenecen al mismo usuario","Solo si es NULL","Solo en tablas temporales"],c:1,e:"En una relación 1:N, muchas filas pueden referenciar la misma fila padre."}
+],
+[
+{q:"Un cliente puede tener muchos pedidos. ¿Qué relación es?",a:["1:1","1:N","N:M","N:1 en ambos sentidos"],c:1,e:"Un cliente tiene muchos pedidos; cada pedido pertenece a un cliente."},
+{q:"Muchos alumnos pueden cursar muchos cursos. ¿Qué relación es?",a:["1:N","1:1","N:M","No existe relación"],c:2,e:"Ambos lados admiten múltiples registros; normalmente se resuelve con una tabla intermedia."},
+{q:"¿Cómo se implementa normalmente una relación N:M?",a:["Con una tabla intermedia","Duplicando las tablas","Con una columna de texto con todos los IDs","Eliminando las claves primarias"],c:0,e:"La tabla intermedia guarda las FK de ambas entidades."},
+{q:"En una relación 1:N, ¿dónde suele ubicarse la FK?",a:["En el lado 1","En ambas tablas siempre","En el lado N","En una tabla sin relación"],c:2,e:"La FK se coloca normalmente en la tabla del lado muchos."}
+],
+[
+{q:"¿Qué representa una entidad en un modelo ER?",a:["Un proceso SQL","Un objeto o concepto del dominio","Una contraseña","Un archivo de estilos"],c:1,e:"Una entidad es algo sobre lo que necesitamos almacenar información."},
+{q:"¿Qué representa un atributo?",a:["Una característica de una entidad","Una conexión física de red","Una consulta","Una copia de seguridad"],c:0,e:"Los atributos describen las propiedades de una entidad."},
+{q:"¿Qué debe expresar una relación en un diagrama ER?",a:["El color de las tablas","La regla de asociación entre entidades","El orden de creación","El lenguaje de programación"],c:1,e:"Las relaciones representan cómo se asocian las entidades según las reglas del negocio."},
+{q:"¿Cuándo conviene elaborar el diagrama ER?",a:["Después de programar toda la aplicación","Antes de implementar las tablas","Solo cuando hay errores","Nunca"],c:1,e:"El diagrama permite validar estructura y reglas antes de construir la base."}
+],
+[
+{q:"¿Qué busca la normalización?",a:["Aumentar la repetición","Reducir redundancia y anomalías","Eliminar todas las relaciones","Guardar todo en una tabla"],c:1,e:"La normalización organiza dependencias para reducir problemas de actualización."},
+{q:"¿Qué exige principalmente la primera forma normal (1FN)?",a:["Valores atómicos y sin grupos repetidos","Que todas las tablas tengan dos columnas","Eliminar todas las claves","Que cada campo sea texto"],c:0,e:"Cada campo debe contener un valor indivisible para el modelo relacional elegido."},
+{q:"¿Qué problema ayuda a evitar la normalización?",a:["Que SQL tenga palabras reservadas","Anomalías al insertar, actualizar o eliminar","Que existan índices","Que una tabla tenga PK"],c:1,e:"Una estructura correcta reduce inconsistencias y anomalías de modificación."},
+{q:"¿Normalizar significa crear la mayor cantidad posible de tablas?",a:["Sí, siempre","Solo si hay más de 1000 filas","No; significa representar correctamente datos y dependencias","Sí, una tabla por cada columna"],c:2,e:"El objetivo es un diseño correcto, no maximizar el número de tablas."}
+],
+[
+{q:"¿Qué restricción impide valores nulos?",a:["NOT NULL","ORDER BY","GROUP BY","DISTINCT"],c:0,e:"NOT NULL obliga a que el campo tenga un valor."},
+{q:"¿Qué tipo es adecuado para importes monetarios exactos?",a:["FLOAT","DECIMAL","BOOLEAN","TEXT siempre"],c:1,e:"DECIMAL permite precisión fija, apropiada para importes."},
+{q:"¿Qué hace UNIQUE?",a:["Permite duplicados","Impide valores repetidos en la columna o combinación definida","Borra los valores nulos","Ordena los registros"],c:1,e:"UNIQUE establece que los valores no se repitan según la restricción."},
+{q:"¿Para qué sirve DEFAULT?",a:["Para definir un valor usado si no se entrega otro","Para eliminar una tabla","Para unir dos consultas","Para crear una FK automáticamente"],c:0,e:"DEFAULT asigna un valor predeterminado cuando no se especifica uno."}
+],
+[
+{q:"¿Qué hace INNER JOIN?",a:["Combina filas con coincidencia entre tablas","Borra registros duplicados","Crea una base de datos","Devuelve siempre todas las filas de la izquierda"],c:0,e:"INNER JOIN devuelve filas que cumplen la condición de unión."},
+{q:"¿Qué devuelve LEFT JOIN?",a:["Solo coincidencias","Todas las filas de la tabla derecha","Todas las filas de la izquierda y coincidencias de la derecha","Solo filas sin coincidencia"],c:2,e:"LEFT JOIN conserva todas las filas de la tabla izquierda."},
+{q:"¿Qué ocurre si un registro padre tiene tres registros relacionados?",a:["El JOIN puede devolver tres filas para ese padre","El JOIN elimina al padre","La consulta siempre falla","Se crea una tabla nueva"],c:0,e:"Una relación 1:N puede multiplicar las filas del resultado."},
+{q:"¿Qué cláusula define normalmente la condición de unión?",a:["WHERE","ON","ORDER BY","LIMIT"],c:1,e:"ON expresa cómo se relacionan las columnas de ambas tablas."}
+],
+[
+{q:"¿Cuál es un buen primer paso antes de crear tablas?",a:["Escribir INSERT","Entender el problema y sus entidades","Crear columnas al azar","Elegir colores para la interfaz"],c:1,e:"Primero se analiza el dominio, sus reglas y relaciones; después se modela."},
+{q:"En un sistema de bodega, ¿qué podría ser una entidad?",a:["Un tote","El color del botón","El tamaño de pantalla","Una línea de CSS"],c:0,e:"Un tote puede tener identidad, atributos y relaciones con movimientos u órdenes."},
+{q:"¿Qué debe documentarse antes de implementar?",a:["Solo los nombres de las tablas","Entidades, atributos, claves, relaciones y reglas","Solo el diseño visual","Únicamente las consultas finales"],c:1,e:"El modelo debe representar las necesidades y reglas del negocio."},
+{q:"¿Qué valida una buena prueba de diseño?",a:["Que las relaciones y restricciones representen el caso real","Que todas las tablas tengan igual cantidad de filas","Que no existan FK","Que todo se guarde en una sola tabla"],c:0,e:"El diseño debe ser consistente y permitir responder preguntas reales del sistema."}
+]
 ];
-let currentLesson=0;
+let currentLesson0;
 let answers={};
 let submitted=false;
 const completed=new Set(JSON.parse(localStorage.getItem("datalab-completed")||"[]"));
 const $=s=>document.querySelector(s);
-const $$=s=>document.querySelectorAll(s);
+const $=s=>document.querySelectorAll(s);
+const firstLessonMarkup=$("#lessonContent").innerHTML;
 function showToast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
 function saveProgress(){localStorage.setItem("datalab-completed",JSON.stringify([...completed]));updateProgress()}
 function updateProgress(){const n=completed.size,p=Math.round(n/8*100);$("#progressPercent").textContent=p+"%";$("#progressBar").style.width=p+"%";$("#progressText").textContent=n+" de 8 clases completadas";$$(".lesson-link").forEach((el,i)=>{el.querySelector(".lesson-number").classList.toggle("done",completed.has(i));el.querySelector(".lesson-state").textContent=completed.has(i)?"✓":i===currentLesson?"●":"○"})}
-function openLesson(i){currentLesson=Math.max(0,Math.min(7,i));answers={};submitted=false;$("#homeView").classList.remove("active");$("#lessonView").classList.add("active");$("#crumbCurrent").textContent="Clase "+String(i+1).padStart(2,"0");$("#lessonEyebrow").textContent=lessonData[i].eyebrow;$("#lessonTitle").innerHTML=lessonData[i].title.replace(/(relacional|foráneas|tablas|entidad-relación|Normalización|restricciones|JOIN|integrador)/i,"<em>$1.</em>");$("#lessonIntro").textContent=lessonData[i].intro;$("#lessonTime").textContent=lessonData[i].time;$("#lessonContent").classList.toggle("future-lesson",i>0);if(i>0){$("#lessonContent").innerHTML=buildComingLesson(i)}renderQuiz();updateProgress();$$(".lesson-link").forEach((el,j)=>el.classList.toggle("active",j===i));$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
+function openLesson(i){currentLesson=Math.max(0,Math.min(7,i));answers={};submitted=false;$("#homeView").classList.remove("active");$("#lessonView").classList.add("active");$("#crumbCurrent").textContent="Clase "+String(i+1).padStart(2,"0");$("#lessonEyebrow").textContent=lessonData[i].eyebrow;$("#lessonTitle").innerHTML=lessonData[i].title.replace(/(relacional|foráneas|tablas|entidad-relación|Normalización|restricciones|JOIN|integrador)/i,"<em>$1.</em>");$("#lessonIntro").textContent=lessonData[i].intro;$("#lessonTime").textContent=lessonData[i].time;$("#lessonContent").classList.toggle("future-lesson",i>0);if(i===0){$("#lessonContent").innerHTML=firstLessonMarkup}else{$("#lessonContent").innerHTML=buildComingLesson(i)}renderQuiz();updateProgress();$$(".lesson-link").forEach((el,j)=>el.classList.toggle("active",j===i));$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
 function buildComingLesson(i){const content=[
 ["La identidad de cada registro","Una tabla necesita una forma confiable de distinguir una fila de todas las demás. Para eso usamos una clave primaria (PK). Una clave foránea (FK) permite referenciar una fila de otra tabla y mantener la integridad referencial.","Ejemplo: usuarios.id_usuario es PK. En pedidos, id_usuario es FK que apunta a usuarios.id_usuario.","PK: identifica la fila en su propia tabla. FK: referencia una clave de otra tabla. Una FK puede repetirse; una PK no."],
 ["Las relaciones describen reglas del negocio","Una relación expresa cuántos registros de una entidad pueden asociarse con registros de otra. La cardinalidad debe reflejar las reglas reales del negocio.","1:1 — una persona tiene un perfil. 1:N — un cliente tiene muchos pedidos. N:M — muchos alumnos cursan muchos cursos.","Una relación N:M suele implementarse mediante una tabla puente que contiene las claves foráneas de ambas entidades."],
