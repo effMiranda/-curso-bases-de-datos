@@ -61,3 +61,9 @@ drop policy if exists "records delete own" on public.lab_records;
 create policy "records delete own" on public.lab_records for delete to authenticated using (auth.uid() = owner_id);
 
 -- Nota: cada cuenta solo puede consultar y modificar sus propios proyectos y registros.
+
+-- Permisos SQL: RLS sigue controlando qué filas puede ver cada usuario.
+grant usage on schema public to authenticated;
+grant select, insert, update on public.lab_profiles to authenticated;
+grant select, insert, update, delete on public.lab_projects to authenticated;
+grant select, insert, update, delete on public.lab_records to authenticated;
