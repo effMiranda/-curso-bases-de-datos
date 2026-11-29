@@ -59,7 +59,7 @@ const quizzes=[
 {q:"¿Qué valida una buena prueba de diseño?",a:["Que las relaciones y restricciones representen el caso real","Que todas las tablas tengan igual cantidad de filas","Que no existan FK","Que todo se guarde en una sola tabla"],c:0,e:"El diseño debe ser consistente y permitir responder preguntas reales del sistema."}
 ]
 ];
-let currentLesson0;
+let currentLesson=0;
 let answers={};
 let submitted=false;
 const completed=new Set(JSON.parse(localStorage.getItem("datalab-completed")||"[]"));
@@ -89,5 +89,4 @@ $("#themeToggle").addEventListener("click",()=>{document.body.classList.toggle("
 if(localStorage.getItem("datalab-theme")==="dark")document.body.classList.add("dark");
 document.addEventListener("click",e=>{if(e.target.closest("#completeLesson")){completed.add(currentLesson);saveProgress();$("#completionNote")?.replaceChildren(document.createTextNode("¡Clase completada! Tu avance quedó guardado."));showToast("Clase marcada como completada.");}});
 $("#nextLesson").addEventListener("click",()=>openLesson(Math.min(7,currentLesson+1)));
-$("#backHome").addEventListener("click",showHome);
 updateProgress();
