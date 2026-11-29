@@ -37,9 +37,10 @@
     let result;
     if (mode==="signup") {
       result = await client.auth.signUp({email,password,options:{data:{full_name:$("fullName").value.trim(),rut:$("rut").value.trim()}}});
-      if (!result.error && !result.data.session) say(authFeedback,"Cuenta creada. Revisa tu correo para confirmar y luego inicia sesión.",true);
+      if (!result.error && !result.data.session) say(authFeedback,"Cuenta creada. Confirma tu correo y luego inicia sesión para entrar al curso.",true);
+      else if (!result.error && result.data.session) { say(authFeedback,"Cuenta creada. Abriendo tus cursos…",true); window.location.href="index.html?desde=registro-lab"; return; }
     } else result = await client.auth.signInWithPassword({email,password});
-    if (result.error) say(authFeedback,fail(result.error)); else if (mode==="login") { user=result.data.user; await showWorkspace(); }
+    if (result.error) say(authFeedback,fail(result.error)); else if (mode==="login") { user=result.data.user; say(authFeedback,"Sesión iniciada. Abriendo tus cursos…",true); window.location.href="index.html?desde=login-lab"; }
   });
 
   async function showWorkspace() {
