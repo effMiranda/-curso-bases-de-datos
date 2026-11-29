@@ -234,3 +234,48 @@ body.dark .quiz-option.incorrect{color:#ffaaaa}
   .lesson-aside .aside-card:first-child,.lesson-aside .note-card{display:none}
   .lesson-aside .next-card{display:block}
 }
+
+
+/* Microinteracciones DataLab: breves, claras y accesibles */
+:root{--lab-bg:#f0f5fc;--lab-line:#d4e0ef}
+.course-card,.primary-btn,.demo-add,.demo-reset,.lesson-link{transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease}
+.course-card:hover{transform:translateY(-4px);box-shadow:0 14px 28px #18385d16}
+.primary-btn:active,.demo-add:active,.demo-reset:active{transform:scale(.97)}
+.view.active .hero,.view.active .lesson-header{animation:rise-in .42s ease both}
+.view.active .course-card{animation:rise-in .38s ease both}
+.view.active .course-card:nth-child(2){animation-delay:.04s}
+.view.active .course-card:nth-child(3){animation-delay:.08s}
+.view.active .course-card:nth-child(4){animation-delay:.12s}
+.lesson-content>.content-block{animation:rise-in .32s ease both}
+.mini-lab{margin-top:18px;padding:16px;border:1px solid var(--lab-line);border-radius:12px;background:linear-gradient(145deg,#f8fbff,#edf4fc);overflow:hidden}
+.mini-lab-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:10px;letter-spacing:.7px;color:#25466f}
+.lab-pulse{width:8px;height:8px;border-radius:50%;background:#20ad82;box-shadow:0 0 0 4px #20ad8222;animation:pulse 1.8s infinite}
+.lab-count{margin-left:auto;background:#dceafb;color:#214d83;border-radius:20px;padding:5px 9px;font-size:10px;letter-spacing:0}
+.mini-lab>p{font-size:12px;line-height:1.6;color:#435773;margin:12px 0}
+.demo-flow{display:grid;grid-template-columns:minmax(90px,.8fr) 24px minmax(0,1.5fr);gap:8px;align-items:center}
+.demo-user{background:#fff;border:1px solid #b9cde5;border-radius:9px;padding:12px;display:grid;gap:5px;box-shadow:0 5px 14px #19395d0c}
+.demo-user small{font-size:9px;color:#607b9c;letter-spacing:.8px}
+.demo-user b{font-size:14px;color:#1d3451}
+.demo-user code{font-size:10px;color:#2457a7}
+.demo-arrow{color:#3976c8;font-size:20px;text-align:center}
+.demo-orders{display:grid;gap:6px;max-height:140px;overflow:auto}
+.demo-orders span{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#fff;border:1px solid #cbdcf0;border-radius:7px;padding:8px;font-size:10px;color:#344b68;animation:order-in .24s ease both}
+.demo-orders i{font-style:normal;color:#1c6b9e;background:#e4f3fc;border-radius:4px;padding:3px 5px;font-size:9px}
+.demo-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.demo-add,.demo-reset{min-height:40px;border-radius:7px;padding:9px 13px;font-weight:700;font-size:11px}
+.demo-add{border:0;background:#2457a7;color:#fff}
+.demo-reset{border:1px solid #c4d2e3;background:#fff;color:#38516e}
+.demo-feedback{display:block;margin-top:10px;font-size:10px;color:#506987;line-height:1.5}
+@keyframes rise-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes order-in{from{opacity:0;transform:translateX(9px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #20ad820d}}
+body.dark .mini-lab{--lab-line:#405777;background:linear-gradient(145deg,#1c2c44,#19283e)}
+body.dark .mini-lab-head,body.dark .mini-lab>p,body.dark .demo-feedback{color:#d4e1f2}
+body.dark .demo-user,body.dark .demo-orders span{background:#223550;border-color:#49617f;color:#edf3fb}
+body.dark .demo-user b{color:#edf3fb}
+body.dark .demo-user small{color:#b8c9df}
+body.dark .demo-user code{color:#a9ccff}
+body.dark .demo-orders i{background:#294762;color:#b8e2ff}
+body.dark .demo-reset{background:#223550;border-color:#526985;color:#e4edf8}
+@media(max-width:520px){.mini-lab{padding:13px}.demo-flow{grid-template-columns:minmax(80px,.8fr) 17px minmax(0,1.5fr);gap:5px}.demo-user{padding:9px}.demo-orders span{font-size:9px;padding:7px}.demo-add,.demo-reset{font-size:12px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
