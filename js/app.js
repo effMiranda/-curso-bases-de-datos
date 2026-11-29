@@ -70,13 +70,11 @@ const firstLessonMarkup=$("#lessonContent").innerHTML;
 function showToast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
 function saveProgress(){localStorage.setItem("datalab-completed",JSON.stringify([...completed]));updateProgress();persistCourseProgress()}
 function persistCourseProgress(){
- if(!currentUser||!supabaseClient)return;
+ if(!currentUser)return;
  const status=$("#courseSaveStatus");if(status)status.textContent="Guardando…";
- const payload={user_id:currentUser.id,completed_lessons:[...completed],current_lesson:currentLesson,quiz_results:quizScores,reflections,updated_at:new Date().toISOString()};
- supabaseClient.from("course_progress").upsert(payload,{onConflict:"user_id"}).then(({error})=>{
-  if(status)status.textContent=error?"Error al sincronizar":"Progreso sincronizado";
-  if(error)console.error("No se pudo guardar el progreso:",error.message);
- });
+ const payload={completed_lessons:[...completed],current_lesson:currentLesson,quiz_results:quizScores,reflections,updated_at:new Date().toISOString()};
+ localStorage.setItem("datalab-test-progress-v1:"+currentUser.id,JSON.stringify(payload));
+ if(status)status.textContent="Guardado en este navegador";
 }
 function updateProgress(){const n=completed.size,p=Math.round(n/8*100);$("#progressPercent").textContent=p+"%";$("#progressBar").style.width=p+"%";$("#progressText").textContent=n+" de 8 clases completadas";const num=$("#currentLessonNumber"),name=$("#currentLessonName"),hint=$("#currentLessonHint");if(num)num.innerHTML=String(currentLesson+1).padStart(2,"0")+" <small class=\"muted-strong\">/ 08</small>";if(name)name.textContent=lessonData[currentLesson].title;if(hint)hint.textContent=completed.has(currentLesson)?"Clase completada":n===0?"Tu primera clase te espera":"Retoma tu aprendizaje";$(".lesson-link").forEach((el,i)=>{el.querySelector(".lesson-number").classList.toggle("done",completed.has(i));el.querySelector(".lesson-state").textContent=completed.has(i)?"✓":i===currentLesson?"●":"○"})}
 function openLesson(i){currentLesson=Math.max(0,Math.min(7,i));$("[data-view=\"inicio\"]").classList.remove("active");answers={};submitted=false;$("#homeView").classList.remove("active");$("#lessonView").classList.add("active");$("#crumbCurrent").textContent="Clase "+String(i+1).padStart(2,"0");$("#lessonEyebrow").textContent=lessonData[i].eyebrow;$("#lessonTitle").innerHTML=lessonData[i].title.replace(/(relacional|foráneas|tablas|entidad-relación|Normalización|restricciones|JOIN|integrador)/i,"<em>$1.</em>");$("#lessonIntro").textContent=lessonData[i].intro;$("#lessonTime").textContent=lessonData[i].time;$("#lessonContent").classList.toggle("future-lesson",i>0);if(i===0){$("#lessonContent").innerHTML=firstLessonMarkup}else{$("#lessonContent").innerHTML=buildComingLesson(i)}renderQuiz();updateProgress();persistCourseProgress();$(".lesson-link").forEach((el,j)=>el.classList.toggle("active",j===i));$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
@@ -100,67 +98,59 @@ document.addEventListener("click",e=>{if(e.target.closest("#completeLesson")){co
 $("#nextLesson").addEventListener("click",()=>openLesson(Math.min(7,currentLesson+1)));
 updateProgress();
 // Acceso único y sincronización del curso con la misma cuenta Supabase del laboratorio.
+// Selector de perfiles de prueba: no requiere autenticación.
+const TEST_USERS_KEY="datalab-test-users-v1";
+const TEST_PROGRESS_PREFIX="datalab-test-progress-v1:";
 function courseAuthMessage(message,good=false){const el=$("#courseAuthMessage");if(el){el.textContent=message;el.style.color=good?"#168765":"#bd4c58"}}
-function setCourseAuthMode(mode){
- $("[data-course-auth]").forEach(b=>b.classList.toggle("active",b.dataset.courseAuth===mode));
- $("#courseSignupFields").hidden=mode!=="signup";
- $("#courseAuthSubmit").textContent=mode==="signup"?"Crear cuenta":"Entrar al curso";
- $("#coursePassword").autocomplete=mode==="signup"?"new-password":"current-password";
- courseAuthMessage("");
+function getTestUsers(){
+ try{return JSON.parse(localStorage.getItem(TEST_USERS_KEY)||"[]").filter(u=>u&&typeof u.id==="string"&&typeof u.name==="string")}
+ catch(_){return []}
 }
-$("[data-course-auth]").forEach(b=>b.addEventListener("click",()=>setCourseAuthMode(b.dataset.courseAuth)));
-async function openCourseFor(user){
- if(courseOpening)return;courseOpening=true;currentUser=user;
- const status=$("#courseSaveStatus");if(status)status.textContent="Cargando tu avance…";
- const {data,error}=await supabaseClient.from("course_progress").select("*").eq("user_id",user.id).maybeSingle();
- if(error){courseAuthMessage("No se pudo cargar tu avance: "+error.message);courseOpening=false;return}
- if(data){
-  completed=new Set(data.completed_lessons||[]);
-  currentLesson=Number.isInteger(data.current_lesson)?Math.max(0,Math.min(7,data.current_lesson)):0;
-  quizScores=data.quiz_results||{};reflections=data.reflections||{};
-  localStorage.setItem("datalab-completed",JSON.stringify([...completed]));
- }
+function renderTestUsers(){
+ const list=$("#testUserList"),users=getTestUsers();
+ if(!list)return;
+ list.innerHTML=users.length?users.map(u=>'<button type="button" class="test-user-option" data-test-user="'+u.id+'"><span class="test-user-avatar">'+escapeHtml(u.name.trim().charAt(0).toUpperCase())+'</span><span class="test-user-name">'+escapeHtml(u.name)+'</span><span class="test-user-arrow">→</span></button>').join(""):'<div class="test-user-empty">Todavía no hay usuarios. Agrega el primero para comenzar.</div>';
+}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function saveTestUsers(users){localStorage.setItem(TEST_USERS_KEY,JSON.stringify(users))}
+function loadTestProgress(user){
+ const raw=localStorage.getItem(TEST_PROGRESS_PREFIX+user.id);
+ let data={};try{data=raw?JSON.parse(raw):{}}catch(_){}
+ completed=new Set(Array.isArray(data.completed_lessons)?data.completed_lessons:[]);
+ currentLesson=Number.isInteger(data.current_lesson)?Math.max(0,Math.min(7,data.current_lesson)):0;
+ quizScores=data.quiz_results||{};reflections=data.reflections||{};
+ localStorage.setItem("datalab-completed",JSON.stringify([...completed]));
+}
+function openCourseFor(user){
+ currentUser=user;loadTestProgress(user);
  $("#courseAuth").hidden=true;$("#courseApp").hidden=false;
- $("#courseUserAvatar").textContent=(user.user_metadata?.full_name||user.email||"E").trim().charAt(0).toUpperCase();
+ $("#courseUserAvatar").textContent=user.name.trim().charAt(0).toUpperCase();
  updateProgress();
- const next=[...Array(8).keys()].find(i=>!completed.has(i));
  $("#continueBtn").textContent=completed.size===0?"Comenzar curso →":completed.size===8?"Repasar el curso →":"Continuar clase "+String(currentLesson+1).padStart(2,"0")+" →";
- if(status)status.textContent="Progreso sincronizado";
- courseOpening=false;
+ const status=$("#courseSaveStatus");if(status)status.textContent="Guardado en este navegador";
 }
-$("#courseAuthForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!supabaseClient){courseAuthMessage("No se pudo conectar con Supabase. Recarga la página.");return}
- const mode=$("[data-course-auth]").find(b=>b.classList.contains("active"))?.dataset.courseAuth||"login";
- const email=$("#courseEmail").value.trim(),password=$("#coursePassword").value;
- $("#courseAuthSubmit").disabled=true;courseAuthMessage("Conectando…",true);
- try{
-  if(mode==="signup"){
-   const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:$("#courseFullName").value.trim()}}});
-   if(error)throw error;
-   if(data.session)await openCourseFor(data.user);
-   else courseAuthMessage("Cuenta creada. Confirma tu correo y luego inicia sesión.",true);
-  }else{
-   const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
-   if(error)throw error;await openCourseFor(data.user);
-  }
- }catch(err){courseAuthMessage(err.message||"No se pudo iniciar sesión")}
- finally{$("#courseAuthSubmit").disabled=false}
+function closeTestUser(){
+ currentUser=null;$("#courseApp").hidden=true;$("#courseAuth").hidden=false;
+ renderTestUsers();courseAuthMessage("");
+}
+$("#testUserList").addEventListener("click",e=>{
+ const btn=e.target.closest("[data-test-user]");if(!btn)return;
+ const user=getTestUsers().find(u=>u.id===btn.dataset.testUser);if(user)openCourseFor(user);
 });
-$("#courseLogout").addEventListener("click",async()=>{
- await supabaseClient.auth.signOut();currentUser=null;$("#courseApp").hidden=true;$("#courseAuth").hidden=false;courseAuthMessage("Sesión cerrada.",true);
+$("#addTestUserForm").addEventListener("submit",e=>{
+ e.preventDefault();const input=$("#newTestUserName"),name=input.value.trim();
+ if(!name){courseAuthMessage("Escribe un nombre para crear el usuario.");return}
+ const users=getTestUsers();
+ if(users.some(u=>u.name.toLocaleLowerCase()===name.toLocaleLowerCase())){courseAuthMessage("Ya existe un usuario con ese nombre.");return}
+ const user={id:"u-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),name};
+ users.push(user);saveTestUsers(users);input.value="";renderTestUsers();courseAuthMessage("Usuario agregado. Selecciónalo para entrar.",true);
 });
-$("#courseUserAvatar").addEventListener("click",()=>showToast(currentUser?.email||"Cuenta DataLab"));
+$("#courseLogout").addEventListener("click",closeTestUser);
+$("#courseUserAvatar").addEventListener("click",()=>showToast(currentUser?.name||"Usuario de prueba"));
 document.addEventListener("change",e=>{
  if(e.target.id==="reflection"){reflections[currentLesson]=e.target.value;persistCourseProgress()}
 });
-(async()=>{
- const cfg=window.DATALAB_SUPABASE;
- if(!window.supabase||!cfg?.url||!cfg?.publishableKey){courseAuthMessage("Falta la configuración de Supabase.");return}
- supabaseClient=window.supabase.createClient(cfg.url,cfg.publishableKey);
- const {data:{session},error}=await supabaseClient.auth.getSession();
- if(error){courseAuthMessage("Error al recuperar la sesión: "+error.message);return}
- if(session)await openCourseFor(session.user);
-})();
+renderTestUsers();
  // Mini laboratorio: relación uno a muchos
 let demoOrderCount=2;
 function updateRelationDemo(){
