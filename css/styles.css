@@ -279,3 +279,41 @@ body.dark .demo-orders i{background:#294762;color:#b8e2ff}
 body.dark .demo-reset{background:#223550;border-color:#526985;color:#e4edf8}
 @media(max-width:520px){.mini-lab{padding:13px}.demo-flow{grid-template-columns:minmax(80px,.8fr) 17px minmax(0,1.5fr);gap:5px}.demo-user{padding:9px}.demo-orders span{font-size:9px;padding:7px}.demo-add,.demo-reset{font-size:12px;min-height:44px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Laboratorio PK/FK · clase 02 */
+.pkfk-lab{border:1px solid #cbd9ea;border-radius:12px;padding:15px;background:linear-gradient(145deg,#f7faff,#edf4fc);margin-top:14px}
+.pkfk-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pkfk-status{font:9px 'DM Mono',monospace;letter-spacing:.6px;color:#315477;display:flex;align-items:center;gap:7px}
+.pkfk-status i{width:7px;height:7px;border-radius:50%;background:#20ad82;box-shadow:0 0 0 4px #20ad821c}
+.pkfk-counter{font-size:10px;font-weight:800;color:#244d7d;background:#dfebfa;padding:5px 8px;border-radius:20px}
+.pkfk-tables{display:grid;grid-template-columns:minmax(0,1fr) 65px minmax(0,1fr);align-items:center;gap:8px}
+.pkfk-table{background:#fff;border:1px solid #c7d7ea;border-radius:9px;overflow:hidden;min-width:0}
+.pkfk-table header{display:grid;gap:3px;padding:10px;background:#e6effb;color:#234b7c}
+.pkfk-table header b{font-size:10px;letter-spacing:.5px}
+.pkfk-table header small{font:9px 'DM Mono',monospace;color:#47698f}
+.pkfk-rows>div{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:5px;padding:9px 7px;border-top:1px solid #e4ebf4;font-size:10px;color:#344b68}
+.pkfk-rows strong{font:10px 'DM Mono',monospace;color:#174f91}
+.pkfk-rows em{font:8px 'DM Mono',monospace;font-style:normal;color:#fff;background:#2457a7;padding:3px 4px;border-radius:4px}
+.pkfk-rows em.fk-tag{background:#dff2fb;color:#17658b}
+.pkfk-link{text-align:center;font:10px 'DM Mono',monospace;color:#2457a7;display:grid;gap:4px}
+.pkfk-link span{font-size:15px;letter-spacing:-2px}
+.pkfk-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.pkfk-actions button{border:0;border-radius:7px;background:#2457a7;color:white;font-size:10px;font-weight:800;padding:10px 11px;min-height:40px}
+.pkfk-actions button.subtle{background:#fff;border:1px solid #c6d5e7;color:#38516e}
+.pkfk-feedback{font-size:11px;line-height:1.55;color:#425b78;margin:11px 0 0;padding:9px 10px;border-radius:7px;background:#e7eff9}
+.pkfk-feedback[data-kind="success"]{background:#e4f6ef;color:#176b4e}
+.pkfk-feedback[data-kind="error"]{background:#fff0ed;color:#a33c31}
+body.dark .pkfk-lab{background:linear-gradient(145deg,#1c2c44,#19283e);border-color:#405777}
+body.dark .pkfk-status,body.dark .pkfk-link{color:#c5d8f2}
+body.dark .pkfk-counter{background:#294762;color:#c8e3ff}
+body.dark .pkfk-table{background:#223550;border-color:#49617f}
+body.dark .pkfk-table header{background:#29415f;color:#e6effb}
+body.dark .pkfk-table header small{color:#c0d2e8}
+body.dark .pkfk-rows>div{border-color:#405777;color:#e3edf9}
+body.dark .pkfk-rows strong{color:#b9d7ff}
+body.dark .pkfk-rows em.fk-tag{background:#294762;color:#b8e2ff}
+body.dark .pkfk-actions button.subtle{background:#223550;border-color:#526985;color:#e4edf8}
+body.dark .pkfk-feedback{background:#293d59;color:#e0ebf8}
+body.dark .pkfk-feedback[data-kind="success"]{background:#183f36;color:#a8ebce}
+body.dark .pkfk-feedback[data-kind="error"]{background:#482c32;color:#ffc0b8}
+@media(max-width:520px){.pkfk-lab{padding:11px}.pkfk-tables{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:4px}.pkfk-rows>div{grid-template-columns:25px minmax(0,1fr);font-size:9px;padding:8px 5px}.pkfk-rows em{grid-column:2;justify-self:start}.pkfk-link span{font-size:11px}.pkfk-actions button{font-size:11px;flex:1 1 42%}}
