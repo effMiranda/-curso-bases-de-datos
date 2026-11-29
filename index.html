@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261129-3">
+  <link rel="stylesheet" href="css/styles.css?v=20261129-4">
 </head>
 <body>
   <div class="app-shell">
@@ -123,6 +123,13 @@
                 <div class="rel-table rel-blue"><b>PEDIDOS</b><span><i>PK</i> id_pedido</span><span><i class="fk">FK</i> id_usuario</span><span>total</span></div>
               </div>
               <p>La clave de usuarios se utiliza como referencia en pedidos. Más adelante estudiaremos formalmente las claves y las cardinalidades.</p>
+              <div class="mini-lab" id="relationLab">
+                <div class="mini-lab-head"><span class="lab-pulse"></span><b>PRUÉBALO · RELACIÓN 1:N</b><span class="lab-count" id="demoCount">2 pedidos</span></div>
+                <p>Pedro es un usuario. Agrega pedidos y observa cómo todos apuntan al mismo <strong>id_usuario = 1</strong>.</p>
+                <div class="demo-flow"><div class="demo-user"><small>USUARIO</small><b>Pedro</b><code>id = 1</code></div><div class="demo-arrow">→</div><div class="demo-orders" id="demoOrders"><span>Pedido #101 <i>FK 1</i></span><span>Pedido #102 <i>FK 1</i></span></div></div>
+                <div class="demo-actions"><button type="button" class="demo-add" id="addOrderDemo">+ Agregar pedido</button><button type="button" class="demo-reset" id="resetOrderDemo">Reiniciar</button></div>
+                <small class="demo-feedback" id="demoFeedback" aria-live="polite">Un usuario puede tener muchos pedidos.</small>
+              </div>
             </div>
             <div class="content-block exercise-block">
               <div class="block-kicker">04 / PIENSA COMO DISEÑADOR</div>
@@ -149,6 +156,6 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="js/app.js?v=20261129-3"></script>
+  <script src="js/app.js?v=20261129-4"></script>
 </body>
 </html>
