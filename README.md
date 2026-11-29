@@ -35,3 +35,18 @@ La plataforma está preparada para crecer: cada módulo puede ampliarse con expl
 
 ---
 **DataLab · Aprende a pensar antes de crear tablas.**
+## Laboratorio conectado a Supabase
+
+El panel experimental está disponible en `laboratorio.html`. Permite crear una cuenta, crear proyectos y administrar registros JSON mediante operaciones CRUD.
+
+### Configuración inicial
+
+1. En Supabase, abre **SQL Editor → New query**.
+2. Copia y ejecuta el contenido de `supabase/schema.sql`.
+3. Abre [el laboratorio publicado](https://effmiranda.github.io/-curso-bases-de-datos/laboratorio.html).
+4. Crea una cuenta con un correo tuyo. Si Supabase exige confirmar el correo, abre el mensaje de confirmación antes de iniciar sesión.
+5. Para pruebas, utiliza datos ficticios; no introduzcas RUT reales.
+
+La configuración del navegador usa solamente la **publishable key**. No agregues claves `secret` ni `service_role` al repositorio. Las tablas tienen Row Level Security (RLS): cada cuenta solo puede consultar y modificar sus propios registros.
+
+La primera versión ofrece CRUD de proyectos y registros JSON. Las consultas SQL libres se ejecutan desde el SQL Editor de Supabase, no desde el navegador.
