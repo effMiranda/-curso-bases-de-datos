@@ -35,3 +35,5 @@
   .breadcrumb{max-width:190px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.sql-example{overflow-x:auto;white-space:pre;padding:16px;border-radius:9px;background:#111a30;color:#dce5f7;font:11px/1.8 'DM Mono',monospace;margin:14px 0}.sql-example code{font:inherit}body.dark .sql-example{background:#080e1b}
