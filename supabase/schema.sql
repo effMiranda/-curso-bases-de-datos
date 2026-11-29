@@ -67,3 +67,22 @@ grant usage on schema public to authenticated;
 grant select, insert, update on public.lab_profiles to authenticated;
 grant select, insert, update, delete on public.lab_projects to authenticated;
 grant select, insert, update, delete on public.lab_records to authenticated;
+
+-- Progreso académico por cuenta: clases, evaluaciones y notas/reflexiones.
+create table if not exists public.course_progress (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  completed_lessons integer[] not null default '{}',
+  current_lesson integer not null default 0 check (current_lesson between 0 and 7),
+  quiz_results jsonb not null default '{}'::jsonb,
+  reflections jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.course_progress enable row level security;
+drop policy if exists "course progress select own" on public.course_progress;
+create policy "course progress select own" on public.course_progress for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "course progress insert own" on public.course_progress;
+create policy "course progress insert own" on public.course_progress for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "course progress update own" on public.course_progress;
+create policy "course progress update own" on public.course_progress for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert, update on public.course_progress to authenticated;
