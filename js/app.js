@@ -89,3 +89,16 @@ if(localStorage.getItem("datalab-theme")==="dark")document.body.classList.add("d
 document.addEventListener("click",e=>{if(e.target.closest("#completeLesson")){completed.add(currentLesson);saveProgress();$("#completionNote")?.replaceChildren(document.createTextNode("¡Clase completada! Tu avance quedó guardado."));showToast("Clase marcada como completada.");}});
 $("#nextLesson").addEventListener("click",()=>openLesson(Math.min(7,currentLesson+1)));
 updateProgress();
+// Mini laboratorio: relación uno a muchos
+let demoOrderCount=2;
+function updateRelationDemo(){
+  const orders=$("#demoOrders");
+  if(!orders)return;
+  orders.innerHTML=Array.from({length:demoOrderCount},(_,i)=>"<span class=\"demo-order-in\">Pedido #"+(101+i)+" <i>FK 1</i></span>").join("");
+  $("#demoCount").textContent=demoOrderCount+(demoOrderCount===1?" pedido":" pedidos");
+  $("#demoFeedback").textContent=demoOrderCount===1?"Un usuario tiene un pedido.":"Los "+demoOrderCount+" pedidos apuntan al mismo usuario (id = 1).";
+}
+document.addEventListener("click",e=>{
+  if(e.target.closest("#addOrderDemo")){demoOrderCount++;updateRelationDemo();showToast("Pedido agregado: la FK sigue apuntando al usuario 1.");}
+  if(e.target.closest("#resetOrderDemo")){demoOrderCount=2;updateRelationDemo();}
+});
