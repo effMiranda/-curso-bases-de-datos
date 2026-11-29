@@ -50,3 +50,17 @@ El panel experimental está disponible en `laboratorio.html`. Permite crear una 
 La configuración del navegador usa solamente la **publishable key**. No agregues claves `secret` ni `service_role` al repositorio. Las tablas tienen Row Level Security (RLS): cada cuenta solo puede consultar y modificar sus propios registros.
 
 La primera versión ofrece CRUD de proyectos y registros JSON. Las consultas SQL libres se ejecutan desde el SQL Editor de Supabase, no desde el navegador.
+
+## Acceso al curso y progreso sincronizado
+
+El curso principal ahora utiliza el mismo proyecto Supabase y la misma cuenta que el Laboratorio de Datos. Al iniciar sesión, carga el progreso guardado de esa cuenta.
+
+Para activar la sincronización del curso en un proyecto Supabase que ya tenía el esquema anterior, vuelve a ejecutar el archivo completo `supabase/schema.sql` desde SQL Editor. El script es idempotente y agrega `course_progress` junto con sus políticas RLS.
+
+Se sincronizan:
+- Clases completadas.
+- Última clase visitada para continuar donde se dejó.
+- Resultados de evaluaciones.
+- Reflexiones escritas en las clases.
+
+La autenticación usa Supabase Auth. Cada alumno solo puede leer y modificar su propio progreso mediante RLS.
