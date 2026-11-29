@@ -12,7 +12,27 @@
   <link rel="stylesheet" href="css/styles.css?v=20261129-6">
 </head>
 <body>
-  <div class="app-shell">
+  <section class="course-auth" id="courseAuth" aria-labelledby="authTitle">
+    <div class="course-auth-card">
+      <a class="auth-brand" href="laboratorio.html">DataLab <span>ACADEMIA DE DATOS</span></a>
+      <div class="auth-eyebrow">TU ESPACIO DE APRENDIZAJE</div>
+      <h1 id="authTitle">Continúa construyendo<br><em>tu conocimiento.</em></h1>
+      <p class="auth-intro">Inicia sesión para entrar al curso y guardar tus avances, evaluaciones y notas en tu cuenta.</p>
+      <div class="course-auth-tabs"><button class="active" type="button" data-course-auth="login">Iniciar sesión</button><button type="button" data-course-auth="signup">Crear cuenta</button></div>
+      <form id="courseAuthForm">
+        <div id="courseSignupFields" hidden>
+          <label>Nombre<input id="courseFullName" autocomplete="name" placeholder="Tu nombre"></label>
+        </div>
+        <label>Correo electrónico<input id="courseEmail" type="email" autocomplete="email" required placeholder="correo@ejemplo.com"></label>
+        <label>Contraseña<input id="coursePassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo 6 caracteres"></label>
+        <button class="course-auth-submit" id="courseAuthSubmit" type="submit">Entrar al curso</button>
+        <p class="course-auth-message" id="courseAuthMessage" role="status"></p>
+      </form>
+      <p class="auth-footnote">La misma cuenta que creaste en el Laboratorio de Datos sirve para entrar aquí.</p>
+      <a class="auth-lab-link" href="laboratorio.html">Ir al Laboratorio de Datos ↗</a>
+    </div>
+  </section>
+  <div class="app-shell" id="courseApp" hidden>
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#inicio" data-home aria-label="DataLab inicio">
         <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8.5C5 6.6 9.9 5 16 5s11 1.6 11 3.5S22.1 12 16 12 5 10.4 5 8.5Z"/><path d="M5 8.5v7C5 17.4 9.9 19 16 19s11-1.6 11-3.5v-7M5 15.5v8C5 25.4 9.9 27 16 27s11-1.6 11-3.5v-8"/></svg></span>
@@ -43,7 +63,7 @@
       <header class="topbar">
         <button class="mobile-menu" id="menuToggle" aria-label="Abrir menú">☰</button>
         <div class="breadcrumb">Academia <span>/</span> Bases de datos <span>/</span> <b id="crumbCurrent">Panel principal</b></div>
-        <div class="top-actions"><span class="status-dot"></span><span class="saved-label">Progreso guardado en este dispositivo</span><button class="avatar" aria-label="Perfil">E</button></div>
+        <div class="top-actions"><span class="status-dot"></span><span class="saved-label" id="courseSaveStatus">Progreso sincronizado</span><button class="avatar" id="courseUserAvatar" aria-label="Cuenta">E</button><button class="logout-course" id="courseLogout" type="button">Salir</button></div>
       </header>
 
       <section class="view active" id="homeView">
@@ -157,6 +177,8 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="js/app.js?v=20261129-6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js?v=20261129-1"></script>
+  <script src="js/app.js?v=20261129-7"></script>
 </body>
 </html>
