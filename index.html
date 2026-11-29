@@ -13,22 +13,18 @@
 </head>
 <body>
   <section class="course-auth" id="courseAuth" aria-labelledby="authTitle">
-    <div class="course-auth-card">
+    <div class="course-auth-card user-picker-card">
       <a class="auth-brand" href="laboratorio.html">DataLab <span>ACADEMIA DE DATOS</span></a>
-      <div class="auth-eyebrow">TU ESPACIO DE APRENDIZAJE</div>
-      <h1 id="authTitle">Continúa construyendo<br><em>tu conocimiento.</em></h1>
-      <p class="auth-intro">Inicia sesión para entrar al curso y guardar tus avances, evaluaciones y notas en tu cuenta.</p>
-      <div class="course-auth-tabs"><button class="active" type="button" data-course-auth="login">Iniciar sesión</button><button type="button" data-course-auth="signup">Crear cuenta</button></div>
-      <form id="courseAuthForm">
-        <div id="courseSignupFields" hidden>
-          <label>Nombre<input id="courseFullName" autocomplete="name" placeholder="Tu nombre"></label>
-        </div>
-        <label>Correo electrónico<input id="courseEmail" type="email" autocomplete="email" required placeholder="correo@ejemplo.com"></label>
-        <label>Contraseña<input id="coursePassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo 6 caracteres"></label>
-        <button class="course-auth-submit" id="courseAuthSubmit" type="submit">Entrar al curso</button>
+      <div class="auth-eyebrow">ENTORNO DE PRUEBAS</div>
+      <h1 id="authTitle">¿Quién va a<br><em>aprender hoy?</em></h1>
+      <p class="auth-intro">Selecciona tu usuario para continuar. No necesitas correo ni contraseña en esta versión de pruebas.</p>
+      <div class="test-user-list" id="testUserList" aria-live="polite"></div>
+      <form id="addTestUserForm" class="add-test-user-form">
+        <label for="newTestUserName">Agregar usuario de prueba</label>
+        <div class="add-test-user-row"><input id="newTestUserName" maxlength="32" autocomplete="off" placeholder="Escribe un nombre" required><button type="submit" class="course-auth-submit">Agregar</button></div>
         <p class="course-auth-message" id="courseAuthMessage" role="status"></p>
       </form>
-      <p class="auth-footnote">La misma cuenta que creaste en el Laboratorio de Datos sirve para entrar aquí.</p>
+      <p class="auth-footnote">Los perfiles y avances se guardan en este navegador. Es un acceso de demostración, no un inicio de sesión seguro.</p>
       <a class="auth-lab-link" href="laboratorio.html">Ir al Laboratorio de Datos ↗</a>
     </div>
   </section>
