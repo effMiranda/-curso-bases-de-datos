@@ -123,3 +123,108 @@
   .lesson-header h1 { font-size: 27px; }
   .content-block { padding: 16px 13px; }
 }
+
+
+/* DataLab: paleta de alto contraste y controles claramente interactivos */
+:root{
+  --bg:#f3f6fb;
+  --surface:#ffffff;
+  --surface-2:#eaf0f8;
+  --ink:#17243a;
+  --muted:#53647d;
+  --line:#cbd5e1;
+  --accent:#2457a7;
+  --accent-2:#3976c8;
+}
+body{color:#17243a}
+.topbar{background:#ffffff}
+.breadcrumb{color:#53647d}
+.breadcrumb b{color:#17243a}
+.stat-top,.stat-card>small,.stat-foot,.module-tag,.card-bottom,.page-footer,
+.content-block>p,.definition-grid small,.quiz-option,.quiz-feedback,
+.note-card p,.next-card p,.aside-card>a,.lesson-end>span{
+  color:#53647d;
+}
+.primary-btn{
+  background:#2457a7;
+  color:#fff;
+  font-size:14px;
+  min-height:46px;
+  border-radius:9px;
+  box-shadow:0 3px 9px #173e7726;
+}
+.primary-btn:hover{background:#194783}
+.card-bottom button,.next-card button,.back-link,.theme-toggle{
+  min-height:40px;
+}
+.card-bottom button{
+  width:40px;height:40px;background:#e8f0fb;color:#174a91;font-size:19px;
+}
+.course-card{cursor:pointer}
+.course-card:focus-visible,.primary-btn:focus-visible,.lesson-link:focus-visible,
+.nav-link:focus-visible,.theme-toggle:focus-visible,.mobile-menu:focus-visible,
+.back-link:focus-visible,.next-card button:focus-visible{
+  outline:3px solid #f0a51b;outline-offset:3px;
+}
+.sidebar{background:#14243d}
+.sidebar-label{color:#b9c7dc}
+.lesson-link{color:#d4deed}
+.lesson-link small{color:#bdc9dc}
+.lesson-link.active,.lesson-link:hover{background:#29466e;color:#fff}
+.lesson-number{color:#d5dfef;border-color:#60738f}
+.lesson-state{color:#c3d0e3}
+.mentor-card{background:#203858;border-color:#39577d}
+.mentor-card p{color:#d2deed}
+.theme-toggle{color:#e0e8f4}
+.sidebar-foot{color:#a9bad2}
+.table-title{background:#edf2f8;color:#17243a}
+th{color:#33445e}
+td{color:#33445e}
+.insight{background:#eaf1fb;border-color:#cbdcf2}
+.insight p{color:#33445e}
+.insight strong{color:#174a91}
+.block-kicker,.challenge-label{color:#2457a7}
+.quiz-option{color:#33445e}
+.quiz-option.correct{color:#126345}
+.quiz-option.incorrect{color:#9d3030}
+body.dark{
+  --bg:#0d1728;--surface:#17253b;--surface-2:#223550;
+  --ink:#f0f4fa;--muted:#c0ccdc;--line:#3a4d68;
+}
+body.dark .sidebar{background:#101d31}
+body.dark .sidebar-label,body.dark .lesson-link,body.dark .theme-toggle{color:#dce6f4}
+body.dark .lesson-link small{color:#c0cee0}
+body.dark .stat-top,body.dark .stat-card>small,body.dark .stat-foot,
+body.dark .module-tag,body.dark .card-bottom,body.dark .page-footer,
+body.dark .content-block>p,body.dark .definition-grid small,
+body.dark .quiz-option,body.dark .quiz-feedback,body.dark .note-card p,
+body.dark .next-card p,body.dark .aside-card>a,body.dark .lesson-end>span{
+  color:#c0ccdc;
+}
+body.dark .table-title{background:#223550;color:#f0f4fa}
+body.dark th{background:#17253b;color:#dce6f4}
+body.dark td{color:#dce6f4}
+body.dark .insight{background:#243653;border-color:#405777}
+body.dark .insight p{color:#dce6f4}
+body.dark .quiz-option.correct{color:#8ce0bc}
+body.dark .quiz-option.incorrect{color:#ffaaaa}
+@media(max-width:760px){
+  .course-grid{grid-template-columns:1fr}
+  .course-card{min-height:unset;padding:17px}
+  .course-card h3{font-size:16px}
+  .course-card p{font-size:14px;line-height:1.6;color:#53647d}
+  .card-bottom{font-size:12px}
+  .hero-copy>p,.content-block>p,.lesson-header>p{font-size:15px;line-height:1.7}
+  .content-block h2{font-size:20px}
+  .quiz-question h3{font-size:15px;line-height:1.5}
+  .quiz-option{font-size:14px;line-height:1.5;padding:12px}
+  .block-kicker,.module-tag,.section-meta{font-size:10px}
+  .lesson-meta{font-size:12px}
+  .mobile-menu{min-width:42px;min-height:42px}
+  .card-bottom button{width:42px;height:42px}
+  .sidebar{overflow-y:auto}
+}
+@media(max-width:390px){
+  .hero h1{font-size:32px}
+  .view{padding-left:12px;padding-right:12px}
+}
