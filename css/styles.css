@@ -37,3 +37,89 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 .sql-example{overflow-x:auto;white-space:pre;padding:16px;border-radius:9px;background:#111a30;color:#dce5f7;font:11px/1.8 'DM Mono',monospace;margin:14px 0}.sql-example code{font:inherit}body.dark .sql-example{background:#080e1b}
+
+/* Mobile-first readability pass: real phone-sized typography and spacing */
+@media screen and (max-width: 760px) {
+  html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+  body { font-size: 16px; line-height: 1.55; }
+  .view { width: 100%; max-width: 100%; padding: 18px 14px 28px; }
+  .topbar { width: 100%; min-width: 0; padding: 0 12px; }
+  .breadcrumb { font-size: 12px; max-width: calc(100vw - 110px); }
+  .mobile-menu { width: 40px; height: 40px; flex: 0 0 40px; font-size: 23px; }
+  .top-actions { flex: 0 0 auto; }
+  .hero { min-height: 340px; padding: 25px 20px; border-radius: 13px; }
+  .hero .eyebrow, .lesson-header .eyebrow { font-size: 11px; line-height: 1.5; letter-spacing: 1px; }
+  .hero h1 { font-size: clamp(32px, 9vw, 42px); line-height: 1.12; letter-spacing: -1.5px; }
+  .hero-copy > p { font-size: 15px; line-height: 1.65; max-width: 100%; }
+  .primary-btn { font-size: 14px; padding: 13px 16px; min-height: 48px; }
+  .stats-grid { gap: 10px; margin: 14px 0 28px; }
+  .stat-card { padding: 16px; }
+  .stat-top { font-size: 10px; }
+  .stat-card > strong { font-size: 25px; }
+  .stat-card > small, .stat-foot { font-size: 12px; }
+  .section-heading { align-items: flex-start; gap: 10px; }
+  .section-heading h2 { font-size: 22px; }
+  .section-meta { font-size: 9px; line-height: 1.5; text-align: right; }
+  .course-grid { grid-template-columns: 1fr; gap: 11px; }
+  .course-card { min-height: 0; padding: 16px; }
+  .module-tag, .card-bottom { font-size: 11px; }
+  .course-symbol { width: 38px; height: 38px; }
+  .course-card h3 { font-size: 16px; line-height: 1.35; }
+  .course-card p { font-size: 14px; line-height: 1.55; }
+  .card-bottom { padding-top: 12px; }
+  .card-bottom button { width: 36px; height: 36px; font-size: 18px; }
+  .page-footer { font-size: 10px; line-height: 1.6; gap: 10px; flex-wrap: wrap; }
+  .lesson-header { padding: 22px 17px; margin-bottom: 14px; }
+  .back-link { font-size: 14px; padding-bottom: 20px; }
+  .lesson-header h1 { font-size: clamp(27px, 7.5vw, 36px); line-height: 1.18; letter-spacing: -1px; }
+  .lesson-header > p { font-size: 15px; line-height: 1.65; }
+  .lesson-meta { font-size: 12px; line-height: 1.5; gap: 10px 16px; }
+  .lesson-layout { display: block; width: 100%; }
+  .lesson-content { width: 100%; min-width: 0; }
+  .content-block { padding: 19px 16px; margin-bottom: 12px; border-radius: 11px; }
+  .block-kicker { font-size: 10px; line-height: 1.5; letter-spacing: 1px; }
+  .content-block h2 { font-size: 20px; line-height: 1.3; letter-spacing: -.4px; }
+  .content-block > p, .content-block p { font-size: 14px; line-height: 1.7; }
+  .definition-grid { grid-template-columns: 1fr; gap: 8px; }
+  .definition-grid > div { padding: 13px; }
+  .definition-grid b { font-size: 14px; }
+  .definition-grid small { font-size: 13px; line-height: 1.5; }
+  .table-demo { width: 100%; }
+  .table-title { font-size: 13px; padding: 12px; }
+  .table-scroll { max-width: 100%; overflow-x: auto; }
+  .table-scroll table { min-width: 420px; font-size: 13px; }
+  th, td { padding: 11px 12px; }
+  .insight { padding: 13px; gap: 10px; }
+  .insight p { font-size: 13px; line-height: 1.65; }
+  .relationship-visual { justify-content: flex-start; overflow-x: auto; padding: 16px 10px; }
+  .rel-table { min-width: 125px; flex: 0 0 125px; }
+  .rel-table > b { font-size: 11px; }
+  .rel-table > span { font-size: 11px; padding: 9px; }
+  .rel-connector { flex: 0 0 auto; }
+  .challenge { padding: 14px; }
+  .challenge-label { font-size: 10px; }
+  .challenge h3 { font-size: 16px; line-height: 1.4; }
+  .challenge p, .reflection-hint { font-size: 12px; line-height: 1.55; }
+  .challenge textarea { font-size: 16px; line-height: 1.5; min-height: 120px; padding: 12px; }
+  .quiz-question { padding: 16px 0; }
+  .quiz-question h3 { font-size: 15px; line-height: 1.5; }
+  .quiz-options { gap: 9px; }
+  .quiz-option { min-height: 48px; padding: 12px; font-size: 14px; line-height: 1.45; gap: 10px; }
+  .quiz-option input { width: 19px; height: 19px; flex: 0 0 19px; }
+  .quiz-feedback { font-size: 13px; line-height: 1.6; }
+  .quiz-actions { gap: 10px; flex-wrap: wrap; }
+  .quiz-score { font-size: 14px; }
+  .lesson-end { gap: 10px; }
+  .lesson-end > span { font-size: 12px; line-height: 1.5; }
+  .sql-example { font-size: 12px; line-height: 1.7; padding: 13px; }
+  .lesson-aside { display: none; }
+}
+@media screen and (max-width: 380px) {
+  .view { padding-left: 11px; padding-right: 11px; }
+  .hero { padding: 22px 16px; min-height: 350px; }
+  .hero h1 { font-size: 31px; }
+  .section-heading { display: block; }
+  .section-meta { display: block; margin-top: 7px; text-align: left; }
+  .lesson-header h1 { font-size: 27px; }
+  .content-block { padding: 16px 13px; }
+}
