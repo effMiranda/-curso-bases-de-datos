@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261129-8">
+  <link rel="stylesheet" href="css/styles.css?v=20261129-9">
 </head>
 <body>
   <section class="course-auth" id="courseAuth" aria-labelledby="authTitle">
@@ -17,14 +17,14 @@
       <a class="auth-brand" href="laboratorio.html">DataLab <span>ACADEMIA DE DATOS</span></a>
       <div class="auth-eyebrow">ENTORNO DE PRUEBAS</div>
       <h1 id="authTitle">¿Quién va a<br><em>aprender hoy?</em></h1>
-      <p class="auth-intro">Selecciona tu usuario para continuar. No necesitas correo ni contraseña en esta versión de pruebas.</p>
+      <p class="auth-intro">Administra los usuarios de prueba, asígnales un curso y selecciona a quién quieres dar acceso.</p>
       <div class="test-user-list" id="testUserList" aria-live="polite"></div>
       <form id="addTestUserForm" class="add-test-user-form">
-        <label for="newTestUserName">Agregar usuario de prueba</label>
+        <label for="newTestUserName">Agregar usuario de prueba a la base de datos</label>
         <div class="add-test-user-row"><input id="newTestUserName" maxlength="32" autocomplete="off" placeholder="Escribe un nombre" required><button type="submit" class="course-auth-submit">Agregar</button></div>
         <p class="course-auth-message" id="courseAuthMessage" role="status"></p>
       </form>
-      <p class="auth-footnote">Los perfiles y avances se guardan en este navegador. Es un acceso de demostración, no un inicio de sesión seguro.</p>
+      <p class="auth-footnote">Los usuarios, las asignaciones y los avances se guardan en Supabase. Entorno de pruebas: no uses datos personales reales.</p>
       <a class="auth-lab-link" href="laboratorio.html">Ir al Laboratorio de Datos ↗</a>
     </div>
   </section>
@@ -173,6 +173,6 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="js/app.js?v=20261129-10"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n  <script src="js/supabase-config.js?v=20261129-2"></script>\n  <script src="js/app.js?v=20261129-11"></script>
 </body>
 </html>
