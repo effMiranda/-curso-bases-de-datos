@@ -56,7 +56,7 @@
     const {data,error}=await client.from("lab_projects").select("*").order("created_at",{ascending:false});
     if(error){$("projectList").textContent=fail(error);return;}
     projects=data||[]; $("projectCount").textContent=projects.length;
-    $("projectList").innerHTML=projects.length?projects.map(p=>`<button class="project-item ${selectedProject===p.id?"active":""}" data-project="${p.id}"><b>${esc(p.name)}</b><small>${esc(p.description)}</small><button class="delete-project" data-delete-project="${p.id}" aria-label="Eliminar proyecto">×</button></button>`).join(""):'<p class="muted">Todavía no hay proyectos. Crea el primero arriba.</p>';
+    $("projectList").innerHTML=projects.length?projects.map(p=>`<div class="project-item ${selectedProject===p.id?"active":""}" data-project="${p.id}" role="button" tabindex="0"><b>${esc(p.name)}</b><small>${esc(p.description)}</small><button class="delete-project" data-delete-project="${p.id}" aria-label="Eliminar proyecto">×</button></div>`).join(""):'<p class="muted">Todavía no hay proyectos. Crea el primero arriba.</p>';
     if(selectedProject && !projects.some(p=>p.id===selectedProject)) selectedProject=null;
     if(!selectedProject && projects.length) selectedProject=projects[0].id;
     renderProjectSelection(); if(selectedProject) await loadRecords(); else showEmpty();
