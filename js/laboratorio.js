@@ -89,21 +89,13 @@
     const payload={project_id:selectedProject,owner_id:user.id,data,updated_at:new Date().toISOString()};
     const q=editingId?client.from("lab_records").update(payload).eq("id",editingId):client.from("lab_records").insert(payload);
     const {error}=await q;if(error){say($("recordFeedback"),fail(error));return;}
-    editingId=null;$("recordJson").value='{
-  "nombre": "Producto de prueba",
-  "stock": 25,
-  "activo": true
-}';say($("recordFeedback"),"Registro guardado en Supabase.",true);await loadRecords();
+    editingId=null;$("recordJson").value=JSON.stringify({nombre:"Producto de prueba",stock:25,activo:true},null,2);say($("recordFeedback"),"Registro guardado en Supabase.",true);await loadRecords();
   });
   $("recordsList").addEventListener("click",async e=>{
     const edit=e.target.closest("[data-edit-record]");if(edit){const r=records.find(x=>x.id===edit.dataset.editRecord);if(r){editingId=r.id;$("recordJson").value=JSON.stringify(r.data,null,2);$("saveRecordBtn").textContent="Actualizar registro";}return;}
     const del=e.target.closest("[data-delete-record]");if(del&&confirm("¿Eliminar este registro?")){const {error}=await client.from("lab_records").delete().eq("id",del.dataset.deleteRecord);if(error)alert(fail(error));else await loadRecords();}
   });
-  $("cancelEditBtn").addEventListener("click",()=>{editingId=null;$("recordJson").value='{
-  "nombre": "Producto de prueba",
-  "stock": 25,
-  "activo": true
-}';$("saveRecordBtn").textContent="Guardar registro";$("recordFeedback").textContent="";});
+  $("cancelEditBtn").addEventListener("click",()=>{editingId=null;$("recordJson").value=JSON.stringify({nombre:"Producto de prueba",stock:25,activo:true},null,2);$("saveRecordBtn").textContent="Guardar registro";$("recordFeedback").textContent="";});
   $("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();user=null;});
   init().catch(err=>{statusEl.textContent="Error de conexión";say(authFeedback,fail(err));});
 })();
