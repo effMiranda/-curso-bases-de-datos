@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261129-2">
+  <link rel="stylesheet" href="css/styles.css?v=20261129-3">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#inicio" aria-label="DataLab inicio">
+      <a class="brand" href="#inicio" data-home aria-label="DataLab inicio">
         <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8.5C5 6.6 9.9 5 16 5s11 1.6 11 3.5S22.1 12 16 12 5 10.4 5 8.5Z"/><path d="M5 8.5v7C5 17.4 9.9 19 16 19s11-1.6 11-3.5v-7M5 15.5v8C5 25.4 9.9 27 16 27s11-1.6 11-3.5v-8"/></svg></span>
         <span><strong>DataLab</strong><small>ACADEMIA DE DATOS</small></span>
       </a>
@@ -86,7 +86,7 @@
 
       <section class="view lesson-view" id="lessonView">
         <div class="lesson-header">
-          <button class="back-link" id="backHome">← Volver al panel</button>
+          <button class="back-link" id="backHome" data-home type="button">← Volver al panel</button>
           <div class="eyebrow" id="lessonEyebrow">MÓDULO 01 · FUNDAMENTOS</div>
           <h1 id="lessonTitle">El modelo <em>relacional.</em></h1>
           <p id="lessonIntro">Una base de datos bien diseñada comienza con una buena estructura.</p>
@@ -149,6 +149,6 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="js/app.js?v=20261129-2"></script>
+  <script src="js/app.js?v=20261129-3"></script>
 </body>
 </html>
