@@ -86,3 +86,59 @@ create policy "course progress insert own" on public.course_progress for insert 
 drop policy if exists "course progress update own" on public.course_progress;
 create policy "course progress update own" on public.course_progress for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 grant select, insert, update on public.course_progress to authenticated;
+
+
+-- DataLab: usuarios de prueba y asignación de cursos sin inicio de sesión.
+-- Solo para datos ficticios y entorno de pruebas. No usar información personal real.
+create table if not exists public.course_test_users (
+  id uuid primary key default gen_random_uuid(),
+  full_name text not null check (char_length(trim(full_name)) between 1 and 80),
+  created_at timestamptz not null default now()
+);
+create unique index if not exists course_test_users_name_lower_uidx
+  on public.course_test_users (lower(full_name));
+
+create table if not exists public.course_test_enrollments (
+  user_id uuid not null references public.course_test_users(id) on delete cascade,
+  course_id text not null,
+  assigned_at timestamptz not null default now(),
+  primary key (user_id, course_id)
+);
+
+create table if not exists public.course_test_progress (
+  user_id uuid primary key references public.course_test_users(id) on delete cascade,
+  completed_lessons integer[] not null default '{}',
+  current_lesson integer not null default 0 check (current_lesson between 0 and 7),
+  quiz_results jsonb not null default '{}'::jsonb,
+  reflections jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.course_test_users enable row level security;
+alter table public.course_test_enrollments enable row level security;
+alter table public.course_test_progress enable row level security;
+
+drop policy if exists "test users public select" on public.course_test_users;
+create policy "test users public select" on public.course_test_users for select to anon, authenticated using (true);
+drop policy if exists "test users public insert" on public.course_test_users;
+create policy "test users public insert" on public.course_test_users for insert to anon, authenticated with check (true);
+
+drop policy if exists "test enrollments public select" on public.course_test_enrollments;
+create policy "test enrollments public select" on public.course_test_enrollments for select to anon, authenticated using (true);
+drop policy if exists "test enrollments public insert" on public.course_test_enrollments;
+create policy "test enrollments public insert" on public.course_test_enrollments for insert to anon, authenticated with check (true);
+drop policy if exists "test enrollments public update" on public.course_test_enrollments;
+create policy "test enrollments public update" on public.course_test_enrollments for update to anon, authenticated using (true) with check (true);
+drop policy if exists "test enrollments public delete" on public.course_test_enrollments;
+create policy "test enrollments public delete" on public.course_test_enrollments for delete to anon, authenticated using (true);
+
+drop policy if exists "test progress public select" on public.course_test_progress;
+create policy "test progress public select" on public.course_test_progress for select to anon, authenticated using (true);
+drop policy if exists "test progress public insert" on public.course_test_progress;
+create policy "test progress public insert" on public.course_test_progress for insert to anon, authenticated with check (true);
+drop policy if exists "test progress public update" on public.course_test_progress;
+create policy "test progress public update" on public.course_test_progress for update to anon, authenticated using (true) with check (true);
+
+grant select, insert on public.course_test_users to anon, authenticated;
+grant select, insert, update, delete on public.course_test_enrollments to anon, authenticated;
+grant select, insert, update on public.course_test_progress to anon, authenticated;
