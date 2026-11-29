@@ -51,7 +51,7 @@ $("#backHome").addEventListener("click",showHome);
 $("#menuToggle").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
 $("#themeToggle").addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("datalab-theme",document.body.classList.contains("dark")?"dark":"light")});
 if(localStorage.getItem("datalab-theme")==="dark")document.body.classList.add("dark");
-$("#completeLesson").addEventListener("click",()=>{completed.add(currentLesson);saveProgress();$("#completionNote")?.replaceChildren(document.createTextNode("¡Clase completada! Tu avance quedó guardado."));showToast("Clase marcada como completada.");});
+document.addEventListener("click",e=>{if(e.target.closest("#completeLesson")){completed.add(currentLesson);saveProgress();$("#completionNote")?.replaceChildren(document.createTextNode("¡Clase completada! Tu avance quedó guardado."));showToast("Clase marcada como completada.");}});
 $("#nextLesson").addEventListener("click",()=>openLesson(Math.min(7,currentLesson+1)));
 $("#backHome").addEventListener("click",showHome);
 updateProgress();
