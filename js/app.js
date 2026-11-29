@@ -64,7 +64,7 @@ let answers={};
 let submitted=false;
 const completed=new Set(JSON.parse(localStorage.getItem("datalab-completed")||"[]"));
 const $=s=>document.querySelector(s);
-const $=s=>document.querySelectorAll(s);
+const $$=s=>document.querySelectorAll(s);
 const firstLessonMarkup=$("#lessonContent").innerHTML;
 function showToast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
 function saveProgress(){localStorage.setItem("datalab-completed",JSON.stringify([...completed]));updateProgress()}
