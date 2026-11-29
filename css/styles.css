@@ -317,3 +317,25 @@ body.dark .pkfk-feedback{background:#293d59;color:#e0ebf8}
 body.dark .pkfk-feedback[data-kind="success"]{background:#183f36;color:#a8ebce}
 body.dark .pkfk-feedback[data-kind="error"]{background:#482c32;color:#ffc0b8}
 @media(max-width:520px){.pkfk-lab{padding:11px}.pkfk-tables{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:4px}.pkfk-rows>div{grid-template-columns:25px minmax(0,1fr);font-size:9px;padding:8px 5px}.pkfk-rows em{grid-column:2;justify-self:start}.pkfk-link span{font-size:11px}.pkfk-actions button{font-size:11px;flex:1 1 42%}}
+
+/* Acceso de alumnos y sincronización de progreso */
+.course-auth{min-height:100vh;display:grid;place-items:center;padding:28px 16px;background:radial-gradient(circle at 15% 15%,rgba(102,88,232,.16),transparent 32%),var(--bg)}
+.course-auth-card{width:min(100%,480px);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,5vw,42px);box-shadow:var(--shadow)}
+.auth-brand{display:inline-flex;flex-direction:column;color:var(--ink);font-weight:800;font-size:18px;text-decoration:none;margin-bottom:35px}.auth-brand span{font:9px 'DM Mono',monospace;letter-spacing:1.5px;color:var(--muted);margin-top:4px}
+.auth-eyebrow{font:10px 'DM Mono',monospace;letter-spacing:1.5px;color:var(--accent)}
+.course-auth-card h1{font-size:clamp(30px,7vw,43px);letter-spacing:-1.8px;line-height:1.08;margin:12px 0}.course-auth-card h1 em{font-style:normal;color:var(--accent)}
+.auth-intro{color:var(--muted);line-height:1.65;font-size:13px;margin-bottom:22px}
+.course-auth-tabs{display:flex;gap:5px;background:var(--surface-2);padding:4px;border-radius:10px;margin:22px 0}
+.course-auth-tabs button{flex:1;border:0;border-radius:8px;padding:11px;background:transparent;color:var(--muted);font-weight:800;font-size:12px}
+.course-auth-tabs button.active{background:var(--surface);color:var(--accent);box-shadow:0 2px 8px rgba(20,30,60,.08)}
+.course-auth-card label{display:block;font-size:12px;font-weight:700;color:var(--ink);margin:14px 0}
+.course-auth-card input{display:block;width:100%;margin-top:7px;padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:13px Manrope,system-ui;outline:none}
+.course-auth-card input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(102,88,232,.12)}
+.course-auth-submit{width:100%;border:0;border-radius:10px;padding:14px;background:var(--accent);color:#fff;font-weight:800;margin-top:12px}
+.course-auth-message{min-height:20px;color:#bd4c58;font-size:12px;line-height:1.5}
+.auth-footnote{font-size:11px;color:var(--muted);line-height:1.6;margin-top:16px}
+.auth-lab-link{font-size:12px;color:var(--accent);font-weight:800;text-decoration:none}
+.logout-course{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px;padding:7px 10px;font-size:11px;font-weight:700}
+body.dark .course-auth-card{background:var(--surface)}
+body.dark .course-auth-tabs{background:var(--surface-2)}
+@media(max-width:520px){.course-auth-card{border-radius:16px}.saved-label{max-width:110px;white-space:normal;line-height:1.2}.logout-course{padding:6px 7px}}
