@@ -460,3 +460,10 @@ body.dark .test-user-option{background:var(--surface)}
 .constraints-form button{min-height:38px;border:1px solid var(--accent,#315fa8);border-radius:8px;padding:8px 11px;background:var(--accent,#315fa8);color:#fff;font:700 12px Manrope,sans-serif;cursor:pointer}
 .constraints-form button.subtle{background:transparent;color:inherit;border-color:var(--line,#dce2eb)}
 @media(max-width:600px){.constraints-form{grid-template-columns:1fr}.constraints-form button{width:100%}}
+
+
+.capstone-rubric{margin:16px 0;padding:16px;border:1px solid var(--line,#dce2eb);border-radius:12px}
+.capstone-rubric h3{margin:0 0 10px;font-size:15px}
+.capstone-rubric>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line,#e5e9ef);font-size:12px}
+.capstone-rubric>div b{font:700 11px "DM Mono",monospace;white-space:nowrap}
+.capstone-rubric p{margin:12px 0 0;color:var(--muted,#687386);font-size:12px;line-height:1.5}
