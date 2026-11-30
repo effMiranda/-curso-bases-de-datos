@@ -258,41 +258,48 @@ async function loadTestProgress(user){
  localStorage.setItem("datalab-completed",JSON.stringify([...completed]));
 }
 async function openCourseFor(user){
- if(courseOpening)return;
+ if(courseOpening||!user)return;
  courseOpening=true;
  const buttons=$("#testUserList [data-test-user]");buttons.forEach(button=>button.disabled=true);
- courseAuthMessage("Abriendo el curso de "+user.full_name+"…",true);
+ // Navegar primero: el acceso al contenido no debe depender de que la
+ // consulta opcional del progreso responda correctamente.
+ currentUser=user;
+ $("#courseAuth").hidden=true;
+ $("#courseApp").hidden=false;
+ $("#courseUserAvatar").textContent=(user.full_name||"U").trim().charAt(0).toUpperCase();
+ courseAuthMessage("");
+ const status=$("#courseSaveStatus");
+ if(status)status.textContent="Cargando tu progreso…";
  try{
-  // Consultar la matrícula directamente al pulsar Entrar evita depender
-  // del estado local del selector (especialmente en navegadores móviles).
-  const enrollmentResult=await supabaseClient.from("course_test_enrollments")
-   .select("course_id").eq("user_id",user.id).eq("course_id",COURSE_ID).maybeSingle();
-  if(enrollmentResult.error)throw enrollmentResult.error;
-  if(!enrollmentResult.data){
-   courseAuthMessage("Este usuario todavía no tiene el curso asignado. Selecciónalo y espera el mensaje de confirmación.");
-   return;
-  }
-  const localUser=testUsers.find(u=>u.id===user.id);
-  if(localUser)localUser.course_id=enrollmentResult.data.course_id;
-  await progressSaveQueue.catch(()=>{});
-  await loadTestProgress(user);currentUser=user;
-  $("#courseAuth").hidden=true;$("#courseApp").hidden=false;
-  $("#courseUserAvatar").textContent=user.full_name.trim().charAt(0).toUpperCase();
+  await loadTestProgress(user);
   updateProgress();
   $("#continueBtn").textContent=completed.size===0?"Comenzar curso →":completed.size===8?"Repasar el curso →":"Continuar clase "+String(currentLesson+1).padStart(2,"0")+" →";
-  const status=$("#courseSaveStatus");if(status)status.textContent="Guardado en la base de datos";
+  if(status)status.textContent="Guardado en la base de datos";
  }catch(error){
-  courseAuthMessage("No se pudo abrir el curso: "+(error?.message||String(error)));
-  console.error("DataLab / entrada al curso:",error);
- }finally{
-  courseOpening=false;buttons.forEach(button=>button.disabled=false);
+  console.error("DataLab / carga de progreso:",error);
+  if(status)status.textContent="No se pudo cargar el progreso";
+  showToast("Entraste al curso, pero no se pudo cargar tu avance.");
+  updateProgress();
  }
+ courseOpening=false;
+ buttons.forEach(button=>button.disabled=false);
 }
+window.enterDataLabUser=function(userId){
+ const user=testUsers.find(u=>String(u.id)===String(userId));
+ if(!user){courseAuthMessage("No se encontró ese usuario. Actualiza la página.");return}
+ openCourseFor(user);
+};
 function closeTestUser(){
  currentUser=null;$("#courseApp").hidden=true;$("#courseAuth").hidden=false;
  refreshTestUsers();courseAuthMessage("");
 }
-// El acceso se enlaza directamente al botón dentro de renderTestUsers().
+document.addEventListener("click",e=>{
+ const btn=e.target.closest?.("[data-test-user]");
+ if(!btn)return;
+ e.preventDefault();
+ e.stopPropagation();
+ window.enterDataLabUser(btn.dataset.testUser);
+},true);
 $("#testUserList").addEventListener("change",async e=>{
  const select=e.target.closest("[data-enroll-user]");if(!select)return;
  if(!supabaseClient){courseAuthMessage("Supabase todavía no está conectado.");return}
