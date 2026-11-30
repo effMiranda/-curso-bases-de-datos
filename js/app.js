@@ -267,13 +267,26 @@ $("#testUserList").addEventListener("click",e=>{
 });
 $("#testUserList").addEventListener("change",async e=>{
  const select=e.target.closest("[data-enroll-user]");if(!select)return;
+ if(!supabaseClient){courseAuthMessage("Supabase todavía no está conectado.");return}
  const userId=select.dataset.enrollUser,courseId=select.value;
- const result=courseId
-  ?await supabaseClient.from("course_test_enrollments").upsert({user_id:userId,course_id:courseId,assigned_at:new Date().toISOString()},{onConflict:"user_id,course_id"})
-  :await supabaseClient.from("course_test_enrollments").delete().eq("user_id",userId);
- if(result.error){courseAuthMessage("No se pudo actualizar la asignación: "+result.error.message);return}
- const user=testUsers.find(u=>u.id===userId);if(user)user.course_id=courseId;
- courseAuthMessage("Asignación de curso actualizada.",true);
+ const user=testUsers.find(u=>u.id===userId),previous=user?.course_id||"";
+ select.disabled=true;
+ courseAuthMessage("Guardando asignación del curso…",true);
+ try{
+  // Cada usuario de prueba tiene como máximo un curso activo.
+  const remove=await supabaseClient.from("course_test_enrollments").delete().eq("user_id",userId);
+  if(remove.error)throw remove.error;
+  if(courseId){
+   const insert=await supabaseClient.from("course_test_enrollments").insert({user_id:userId,course_id:courseId,assigned_at:new Date().toISOString()});
+   if(insert.error)throw insert.error;
+  }
+  if(user)user.course_id=courseId;
+  courseAuthMessage(courseId?"Curso asignado correctamente. Ya puedes entrar.":"Se quitó la asignación del curso.",true);
+ }catch(error){
+  select.value=previous;
+  courseAuthMessage("No se pudo guardar la asignación: "+(error?.message||String(error)));
+  console.error("DataLab / asignación:",error);
+ }finally{select.disabled=false}
 });
 $("#addTestUserForm").addEventListener("submit",async e=>{
  e.preventDefault();
@@ -286,9 +299,17 @@ $("#addTestUserForm").addEventListener("submit",async e=>{
  try{
   const result=await supabaseClient.from("course_test_users").insert({full_name:name}).select("id,full_name,created_at").single();
   if(result.error)throw result.error;
+  // El usuario nuevo queda inscrito automáticamente en el curso disponible.
+  const enrollment=await supabaseClient.from("course_test_enrollments").insert({
+   user_id:result.data.id,course_id:COURSE_ID,assigned_at:new Date().toISOString()
+  });
+  if(enrollment.error){
+   await refreshTestUsers();
+   throw new Error("El usuario se creó, pero no se pudo asignar el curso: "+enrollment.error.message);
+  }
   input.value="";
   await refreshTestUsers();
-  courseAuthMessage("Usuario "+result.data.full_name+" agregado correctamente.",true);
+  courseAuthMessage("Usuario "+result.data.full_name+" creado y matriculado. Ya puedes entrar.",true);
  }catch(error){
   const detail=error?.message||error?.details||String(error);
   courseAuthMessage("No se pudo guardar el usuario: "+detail);
