@@ -79,6 +79,12 @@
     const {data,error}=await client.from("lab_projects").insert({owner_id:user.id,name,description}).select().single();
     if(error){alert(fail(error));return;} $("projectForm").reset();selectedProject=data.id;await loadProjects();
   });
+  $("projectList").addEventListener("keydown",async e=>{
+    if(e.key!=="Enter"&&e.key!==" ")return;
+    const item=e.target.closest("[data-project]");
+    if(!item||e.target.closest("[data-delete-project]"))return;
+    e.preventDefault();selectedProject=item.dataset.project;renderProjectSelection();await loadRecords();
+  });
   $("projectList").addEventListener("click",async e=>{
     const del=e.target.closest("[data-delete-project]");
     if(del){e.preventDefault();e.stopPropagation();if(!confirm("¿Eliminar este proyecto y todos sus registros?"))return;const {error}=await client.from("lab_projects").delete().eq("id",del.dataset.deleteProject);if(error)alert(fail(error));else{if(selectedProject===del.dataset.deleteProject)selectedProject=null;await loadProjects();}return;}
