@@ -102,6 +102,41 @@ document.addEventListener("click",e=>{
  feedback.hidden=false;
  feedback.textContent=choice.dataset.normAnswer===expected?"¡Correcto! "+labels[expected]:"No exactamente. "+labels[expected];
 });
+
+const warehouseDemoRows=[
+ {tote:"T-1001",dock:"9020",units:12,product:"Producto A"},
+ {tote:"T-1002",dock:"9020",units:8,product:"Producto B"},
+ {tote:"T-1003",dock:"9030",units:15,product:"Producto A"},
+ {tote:"T-1004",dock:"9030",units:6,product:"Producto C"},
+ {tote:"T-1005",dock:"9020",units:4,product:"Producto C"}
+];
+function renderSqlFilterRows(rows,grouped){
+ const result=$("#sqlFilterResult");if(!result)return;
+ if(grouped){
+  result.innerHTML="<table><thead><tr><th>anden</th><th>cantidad_totes</th><th>total_unidades</th></tr></thead><tbody>"+rows.map(r=>"<tr><td>"+r.dock+"</td><td>"+r.count+"</td><td>"+r.units+"</td></tr>").join("")+"</tbody></table>";
+ }else{
+  result.innerHTML="<table><thead><tr><th>tote</th><th>anden</th><th>unidades</th><th>producto</th></tr></thead><tbody>"+rows.map(r=>"<tr><td>"+r.tote+"</td><td>"+r.dock+"</td><td>"+r.units+"</td><td>"+r.product+"</td></tr>").join("")+"</tbody></table>";
+ }
+}
+document.addEventListener("click",e=>{
+ const btn=e.target.closest("[data-filter-action]");if(!btn)return;
+ const mode=btn.dataset.filterAction,filter=$("#sqlDockFilter")?.value||"all",code=$("#sqlFilterCode"),feedback=$("#sqlFilterFeedback");
+ if(!code||!feedback)return;
+ if(mode==="reset"){
+  $("#sqlDockFilter").value="all";code.textContent="SELECT * FROM movimientos;";feedback.textContent="Datos reiniciados. Elige una operación.";$("#sqlFilterResult").innerHTML="<span>El resultado aparecerá aquí.</span>";return;
+ }
+ const filtered=warehouseDemoRows.filter(r=>filter==="all"||r.dock===filter);
+ if(mode==="where"){
+  code.textContent="SELECT tote, anden, unidades, producto\nFROM movimientos"+(filter==="all"?"":"\nWHERE anden = '"+filter+"'")+";";
+  renderSqlFilterRows(filtered,false);
+  feedback.textContent="WHERE aplicado: "+filtered.length+" movimientos encontrados.";
+ }else{
+  const groups=Object.values(filtered.reduce((acc,r)=>{if(!acc[r.dock])acc[r.dock]={dock:r.dock,count:0,units:0};acc[r.dock].count++;acc[r.dock].units+=r.units;return acc;},{}));
+  code.textContent="SELECT anden, COUNT(*) AS cantidad_totes,\n       SUM(unidades) AS total_unidades\nFROM movimientos"+(filter==="all"?"":"\nWHERE anden = '"+filter+"'")+"\nGROUP BY anden\nORDER BY anden;";
+  renderSqlFilterRows(groups,true);
+  feedback.textContent="GROUP BY aplicado: "+groups.length+" grupos. COUNT cuenta filas y SUM suma unidades.";
+ }
+});
 function renderQuiz(){const list=quizzes[currentLesson]||quizzes[0];$("#quizContainer").innerHTML=list.map((q,i)=>`<div class="quiz-question" data-q="${i}"><h3>${i+1}. ${q.q}</h3><div class="quiz-options">${q.a.map((a,j)=>`<label class="quiz-option"><input type="radio" name="q${i}" value="${j}" ${answers[i]===j?"checked":""} ${submitted?"disabled":""}><span>${a}</span></label>`).join("")}</div><div class="quiz-feedback" hidden></div></div>`).join("")+`<div class="quiz-actions"><button class="primary-btn" id="submitQuiz">${submitted?"Volver a intentar":"Corregir respuestas"} <span>→</span></button><span class="quiz-score" id="quizScore"></span></div>`;$("#quizContainer").querySelectorAll("input").forEach(input=>input.addEventListener("change",e=>{answers[Number(e.target.name.slice(1))]=Number(e.target.value)}));$("#submitQuiz").addEventListener("click",()=>{if(submitted){answers={};submitted=false;renderQuiz();return}if(Object.keys(answers).length<list.length){showToast("Responde todas las preguntas antes de corregir.");return}submitted=true;let score=0;list.forEach((q,i)=>{const el=$(`.quiz-question[data-q="${i}"]`),chosen=answers[i];el.querySelectorAll(".quiz-option").forEach((o,j)=>{if(j===q.c)o.classList.add("correct");if(j===chosen&&chosen!==q.c)o.classList.add("incorrect")});const fb=el.querySelector(".quiz-feedback");fb.hidden=false;fb.textContent=(chosen===q.c?"Correcto. ":"Revisa esta respuesta. ")+q.e;if(chosen===q.c)score++});$("#submitQuiz").textContent="Repetir evaluación";$("#quizScore").textContent=`Resultado: ${score}/${list.length}`;quizScores[currentLesson]={score,total:list.length,answers:{...answers},completedAt:new Date().toISOString()};persistCourseProgress();if(score===list.length)showToast("¡Excelente! Dominaste esta evaluación.");else showToast("Revisa las explicaciones y vuelve a intentarlo.")})}
 function showHome(){$("#lessonView").classList.remove("active");$("#homeView").classList.add("active");$("[data-view=\"inicio\"]").classList.add("active");$("#crumbCurrent").textContent="Panel principal";$("#sidebar").classList.remove("open");updateProgress();window.scrollTo({top:0,behavior:"smooth"})}
 document.addEventListener("click",e=>{const home=e.target.closest("[data-home], [data-view=\"inicio\"]");if(home){e.preventDefault();showHome();return}const l=e.target.closest("[data-lesson]");if(l){openLesson(Number(l.dataset.lesson));return}const c=e.target.closest("[data-open-lesson]");if(c)openLesson(Number(c.dataset.openLesson))});
