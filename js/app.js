@@ -250,11 +250,21 @@ async function loadTestProgress(user){
 }
 async function openCourseFor(user){
  if(courseOpening)return;
- const enrollment=testUsers.find(u=>u.id===user.id)?.course_id;
- if(!enrollment){courseAuthMessage("Primero debes asignarle un curso a este usuario.");return}
  courseOpening=true;
  const buttons=$("#testUserList [data-test-user]");buttons.forEach(button=>button.disabled=true);
+ courseAuthMessage("Abriendo el curso de "+user.full_name+"…",true);
  try{
+  // Consultar la matrícula directamente al pulsar Entrar evita depender
+  // del estado local del selector (especialmente en navegadores móviles).
+  const enrollmentResult=await supabaseClient.from("course_test_enrollments")
+   .select("course_id").eq("user_id",user.id).eq("course_id",COURSE_ID).maybeSingle();
+  if(enrollmentResult.error)throw enrollmentResult.error;
+  if(!enrollmentResult.data){
+   courseAuthMessage("Este usuario todavía no tiene el curso asignado. Selecciónalo y espera el mensaje de confirmación.");
+   return;
+  }
+  const localUser=testUsers.find(u=>u.id===user.id);
+  if(localUser)localUser.course_id=enrollmentResult.data.course_id;
   await progressSaveQueue.catch(()=>{});
   await loadTestProgress(user);currentUser=user;
   $("#courseAuth").hidden=true;$("#courseApp").hidden=false;
@@ -262,8 +272,12 @@ async function openCourseFor(user){
   updateProgress();
   $("#continueBtn").textContent=completed.size===0?"Comenzar curso →":completed.size===8?"Repasar el curso →":"Continuar clase "+String(currentLesson+1).padStart(2,"0")+" →";
   const status=$("#courseSaveStatus");if(status)status.textContent="Guardado en la base de datos";
- }catch(error){courseAuthMessage("No se pudo abrir el progreso: "+error.message)}
- finally{courseOpening=false;buttons.forEach(button=>button.disabled=false)}
+ }catch(error){
+  courseAuthMessage("No se pudo abrir el curso: "+(error?.message||String(error)));
+  console.error("DataLab / entrada al curso:",error);
+ }finally{
+  courseOpening=false;buttons.forEach(button=>button.disabled=false);
+ }
 }
 function closeTestUser(){
  currentUser=null;$("#courseApp").hidden=true;$("#courseAuth").hidden=false;
