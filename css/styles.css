@@ -450,3 +450,13 @@ body.dark .test-user-option{background:var(--surface)}
 .capstone-steps ol{margin:0;padding-left:20px}
 .capstone-steps li{padding:5px 0;font-size:13px;line-height:1.55}
 @media(max-width:560px){.sql-filter-controls{align-items:stretch}.sql-filter-controls label,.sql-filter-controls select,.sql-filter-controls button{width:100%}.capstone-map>div{align-items:flex-start;flex-direction:column;gap:4px}}
+
+
+/* SQL constraints exercise */
+.constraints-lab{display:grid;gap:12px;margin-top:16px}
+.constraints-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.constraints-form label{display:grid;gap:6px;font-size:12px;font-weight:700}
+.constraints-form input{width:100%;min-width:0;border:1px solid var(--line,#dce2eb);border-radius:8px;padding:10px;background:var(--surface,#fff);color:inherit;font:500 13px Manrope,sans-serif}
+.constraints-form button{min-height:38px;border:1px solid var(--accent,#315fa8);border-radius:8px;padding:8px 11px;background:var(--accent,#315fa8);color:#fff;font:700 12px Manrope,sans-serif;cursor:pointer}
+.constraints-form button.subtle{background:transparent;color:inherit;border-color:var(--line,#dce2eb)}
+@media(max-width:600px){.constraints-form{grid-template-columns:1fr}.constraints-form button{width:100%}}
