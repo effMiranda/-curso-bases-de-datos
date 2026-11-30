@@ -288,7 +288,7 @@ function renderErBuilder(){
  target.innerHTML='<option value="">Selecciona una tabla</option>'+erTables.map(t=>'<option value="'+t.id+'">'+escapeHtml(t.name)+'</option>').join("");
  if(erTables.some(t=>t.id===previous))target.value=previous;
  const fk=$("#erColumnFk");if(fk){const selected=fk.value;fk.innerHTML="<option value=\"\">Sin referencia</option>"+erTables.flatMap(t=>t.columns.filter(c=>c.pk).map(c=>"<option value=\""+t.id+"|"+c.name+"\">"+escapeHtml(t.name)+"."+escapeHtml(c.name)+"</option>")).join("");if([...fk.options].some(o=>o.value===selected))fk.value=selected;}
- canvas.innerHTML=erTables.length?erTables.map(t=>'<section class="er-entity"><header><strong>'+escapeHtml(t.name.toUpperCase())+'</strong><span>'+t.columns.length+' columnas</span></header><div class="er-entity-columns">'+(t.columns.length?t.columns.map(c=>'<div class="er-column"><span class="'+(c.pk?'er-pk':'')+'">'+(c.pk?'🔑 ':'')+escapeHtml(c.name)+'</span><small>'+escapeHtml(c.type)+(c.pk?' · PK':'')+'</small></div>').join(""):'<small class="er-no-columns">Sin columnas todavía</small>')+'</div></section>').join(""):'<p class="er-empty">Crea tu primera tabla para comenzar el modelo.</p>';
+ canvas.innerHTML=erTables.length?erTables.map(t=>'<section class="er-entity"><header><strong>'+escapeHtml(t.name.toUpperCase())+'</strong><span>'+t.columns.length+' columnas</span></header><div class="er-entity-columns">'+(t.columns.length?t.columns.map(c=>'<div class="er-column"><span class="'+(c.pk?'er-pk':'')+'">'+(c.pk?'🔑 ':'')+escapeHtml(c.name)+'</span><small>'+escapeHtml(c.type)+(c.pk?' · PK':'')+(c.reference?' · FK → '+escapeHtml(c.reference.table)+'.'+escapeHtml(c.reference.column):'')+'</small></div>').join(""):'<small class="er-no-columns">Sin columnas todavía</small>')+'</div></section>').join(""):'<p class="er-empty">Crea tu primera tabla para comenzar el modelo.</p>';
  const count=erTables.reduce((n,t)=>n+t.columns.length,0);$("#erSummary").textContent=erTables.length+" tablas · "+count+" columnas";
 }
 document.addEventListener("submit",e=>{
@@ -306,16 +306,20 @@ document.addEventListener("click",e=>{
   if(!/^[a-z][a-z0-9_]*$/.test(name)){ $("#erFeedback").textContent="Nombre de columna inválido. Usa letras, números y guion bajo.";return;}
   if(table.columns.some(c=>c.name===name)){ $("#erFeedback").textContent="Esa columna ya existe en la tabla.";return;}
   if(pk&&table.columns.some(c=>c.pk)){ $("#erFeedback").textContent="Esta versión didáctica permite una PK simple por tabla.";return;}
-  const fkValue=$("#erColumnFk").value;let reference=null;if(fkValue){const [refId,refColumn]=fkValue.split("|");const refTable=erTables.find(t=>t.id===refId);if(!refTable||!refTable.columns.some(c=>c.name===refColumn&&c.pk)){$("#erFeedback").textContent="La referencia debe apuntar a una PK existente.";return;}if(pk){$("#erFeedback").textContent="Una columna no puede ser PK y FK en este ejercicio básico.";return;}reference={table:refTable.name,column:refColumn};}table.columns.push({name,type,pk,reference});input.value="";$("#erColumnPk").checked=false;$("#erColumnFk").value="";renderErBuilder();$("#erFeedback").textContent="Columna "+name+" agregada a "+table.name+".";
+  const fkValue=$("#erColumnFk").value;let reference=null;if(fkValue){const [refId,refColumn]=fkValue.split("|");const refTable=erTables.find(t=>t.id===refId);const refCol=refTable?.columns.find(c=>c.name===refColumn&&c.pk);if(!refTable||!refCol){$("#erFeedback").textContent="La referencia debe apuntar a una PK existente.";return;}if(refCol.type!==type){$("#erFeedback").textContent="La columna FK debe usar el mismo tipo de dato que la PK referenciada ("+refCol.type+").";return;}if(pk){$("#erFeedback").textContent="Una columna no puede ser PK y FK en este ejercicio básico.";return;}reference={table:refTable.name,column:refColumn};}table.columns.push({name,type,pk,reference});input.value="";$("#erColumnPk").checked=false;$("#erColumnFk").value="";renderErBuilder();$("#erFeedback").textContent="Columna "+name+" agregada a "+table.name+".";
  }
  if(e.target.closest("#erGenerateSql")){
   if(!erTables.length){$("#erFeedback").textContent="Crea al menos una tabla antes de generar SQL.";return;}
-  const sql=erTables.map(t=>{
-   const cols=t.columns.map(c=>"  "+c.name+" "+c.type+(c.pk?" PRIMARY KEY":"")+(c.reference?" REFERENCES "+c.reference.table+"("+c.reference.column+")":""));
-   return "CREATE TABLE "+t.name+" (\\n"+(cols.length?cols.join(",\\n"):"  -- Agrega columnas antes de ejecutar")+"\\n);";
-  }).join("\\n\\n");
+  const invalid=erTables.find(t=>!t.columns.length||!t.columns.some(c=>c.pk));
+  if(invalid){$("#erFeedback").textContent="La tabla "+invalid.name+" necesita al menos una columna y una clave primaria antes de generar SQL.";return;}
+  const creates=erTables.map(t=>{
+   const cols=t.columns.filter(c=>!c.reference).map(c=>"  "+c.name+" "+c.type+(c.pk?" PRIMARY KEY":""));
+   return "CREATE TABLE "+t.name+" (\\n"+cols.join(",\\n")+"\\n);";
+  });
+  const foreignKeys=erTables.flatMap(t=>t.columns.filter(c=>c.reference).map(c=>"ALTER TABLE "+t.name+" ADD CONSTRAINT fk_"+t.name+"_"+c.name+" FOREIGN KEY ("+c.name+") REFERENCES "+c.reference.table+"("+c.reference.column+");"));
+  const sql=creates.join("\\n\\n")+(foreignKeys.length?"\\n\\n-- Relaciones (se agregan después de crear todas las tablas)\\n"+foreignKeys.join("\\n"):"");
   const output=$("#erGeneratedSql");output.hidden=false;output.querySelector("code").textContent=sql;
-  $("#erFeedback").textContent="SQL generado. Revisa los nombres y tipos antes de ejecutarlo en tu motor de base de datos.";
+  $("#erFeedback").textContent="SQL PostgreSQL generado. Crea primero todas las tablas y luego agrega las FK; revisa nombres y reglas antes de ejecutarlo.";
  }
  if(e.target.closest("#erReset")){erTables=[];renderErBuilder();$("#erGeneratedSql").hidden=true;$("#erFeedback").textContent="Modelo reiniciado. Puedes comenzar de nuevo.";}
 });
