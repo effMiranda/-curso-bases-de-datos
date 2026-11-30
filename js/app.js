@@ -219,9 +219,17 @@ async function refreshTestUsers(){
    return;
   }
   const assigned=new Map((enrollResult.data||[]).map(x=>[x.user_id,x.course_id]));
+  // Compatibilidad con usuarios creados antes de activar la matrícula automática.
+  const withoutCourse=users.filter(u=>!assigned.has(u.id));
+  if(withoutCourse.length){
+   const enrollments=withoutCourse.map(u=>({user_id:u.id,course_id:COURSE_ID,assigned_at:new Date().toISOString()}));
+   const autoEnroll=await supabaseClient.from("course_test_enrollments").upsert(enrollments,{onConflict:"user_id,course_id"});
+   if(autoEnroll.error)throw new Error("No se pudo matricular a los usuarios existentes: "+autoEnroll.error.message);
+   withoutCourse.forEach(u=>assigned.set(u.id,COURSE_ID));
+  }
   testUsers=testUsers.map(u=>({...u,course_id:assigned.get(u.id)||""}));
   renderTestUsers();
-  courseAuthMessage(users.length?"Usuarios cargados correctamente.":"Conexión correcta. Todavía no hay usuarios registrados.",true);
+  courseAuthMessage(users.length?"Usuarios listos para entrar al curso.":"Conexión correcta. Todavía no hay usuarios registrados.",true);
  }catch(error){
   list.innerHTML='<div class="test-user-empty">No se pudo consultar la base de datos.</div>';
   courseAuthMessage("Error al conectar con Supabase: "+(error?.message||String(error)));
