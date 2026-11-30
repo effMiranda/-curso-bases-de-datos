@@ -18,9 +18,10 @@ Plataforma educativa interactiva y responsive para repasar diseño y arquitectur
 - HTML5
 - CSS3 responsive
 - JavaScript vanilla
-- Progreso local mediante localStorage
+- HTML, CSS y JavaScript sin framework
+- Supabase (PostgreSQL) para usuarios de prueba y progreso sincronizado
 
-No requiere instalación, servidor ni base de datos. Abre `index.html` en un navegador.
+El sitio se publica como web estática en GitHub Pages. Para usar el modo de curso conectado se requiere configurar Supabase y ejecutar el esquema SQL.
 
 ## Publicar con GitHub Pages
 
@@ -31,10 +32,13 @@ No requiere instalación, servidor ni base de datos. Abre `index.html` en un nav
 
 ## Desarrollo
 
-La plataforma está preparada para crecer: cada módulo puede ampliarse con explicaciones, diagramas, prácticas SQL y evaluaciones. El progreso se guarda en el navegador del dispositivo y no se sincroniza automáticamente entre equipos.
+El curso contiene ocho módulos, prácticas interactivas y 33 preguntas de evaluación. Los simuladores del curso son ejercicios didácticos ejecutados en el navegador; no son un motor SQL ni se conectan a los sistemas productivos de SAP, WMS o de la empresa.
+
+El progreso del curso se guarda en Supabase por usuario de prueba: clases completadas, última clase visitada, resultados de evaluaciones y reflexiones.
 
 ---
 **DataLab · Aprende a pensar antes de crear tablas.**
+
 ## Laboratorio conectado a Supabase
 
 El panel experimental está disponible en `laboratorio.html`. Permite crear una cuenta, crear proyectos y administrar registros JSON mediante operaciones CRUD.
@@ -53,9 +57,9 @@ La primera versión ofrece CRUD de proyectos y registros JSON. Las consultas SQL
 
 ## Acceso al curso y progreso sincronizado
 
-El curso principal ahora utiliza el mismo proyecto Supabase y la misma cuenta que el Laboratorio de Datos. Al iniciar sesión, carga el progreso guardado de esa cuenta.
+El curso principal usa un selector de **usuarios de prueba** sin correo ni contraseña. Desde el panel se pueden crear usuarios ficticios, asignarles el curso y abrir su avance. No es un sistema de autenticación de alumnos ni debe usarse para información personal real.
 
-Para activar la sincronización del curso en un proyecto Supabase que ya tenía el esquema anterior, vuelve a ejecutar el archivo completo `supabase/schema.sql` desde SQL Editor. El script es idempotente y agrega `course_progress` junto con sus políticas RLS.
+Las tablas `course_test_users`, `course_test_enrollments` y `course_test_progress` tienen políticas RLS abiertas a `anon` para facilitar esta etapa de pruebas: cualquier visitante que conozca el proyecto puede consultar y modificar los datos de prueba. **Esto no es seguro para producción ni para datos reales.** Antes de incorporar alumnos reales, hay que reemplazar estas políticas por autenticación individual y permisos por usuario, o mantener el curso en un entorno de pruebas aislado.
 
 Se sincronizan:
 - Clases completadas.
@@ -63,4 +67,6 @@ Se sincronizan:
 - Resultados de evaluaciones.
 - Reflexiones escritas en las clases.
 
-La autenticación usa Supabase Auth. Cada alumno solo puede leer y modificar su propio progreso mediante RLS.
+El laboratorio de `laboratorio.html` es independiente: ese sí usa Supabase Auth y políticas RLS para que cada cuenta administre sus propios proyectos y registros. No confundas esa autenticación con el selector público de usuarios de prueba del curso.
+
+La configuración del navegador usa solamente la **publishable key**. Nunca agregues claves `secret` ni `service_role` al repositorio.
