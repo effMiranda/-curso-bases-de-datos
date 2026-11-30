@@ -247,6 +247,7 @@ async function openCourseFor(user){
  courseOpening=true;
  const buttons=$("#testUserList [data-test-user]");buttons.forEach(button=>button.disabled=true);
  try{
+  await progressSaveQueue.catch(()=>{});
   await loadTestProgress(user);currentUser=user;
   $("#courseAuth").hidden=true;$("#courseApp").hidden=false;
   $("#courseUserAvatar").textContent=user.full_name.trim().charAt(0).toUpperCase();
