@@ -173,13 +173,26 @@ $("#testUserList").addEventListener("change",async e=>{
  courseAuthMessage("Asignación de curso actualizada.",true);
 });
 $("#addTestUserForm").addEventListener("submit",async e=>{
- e.preventDefault();const input=$("#newTestUserName"),name=input.value.trim();
+ e.preventDefault();
+ const input=$("#newTestUserName"),name=input?.value.trim();
+ const button=e.submitter||e.target.querySelector('button[type="submit"]');
  if(!name){courseAuthMessage("Escribe un nombre para crear el usuario.");return}
- const button=e.submitter||e.target.querySelector('button[type="submit"]');button.disabled=true;courseAuthMessage("Guardando usuario en Supabase…",true);
- const {data,error}=await supabaseClient.from("course_test_users").insert({full_name:name}).select("id,full_name,created_at").single();
- button.disabled=false;
- if(error){courseAuthMessage(error.code==="23505"?"Ya existe un usuario con ese nombre.":"No se pudo agregar: "+error.message);return}
- input.value="";await refreshTestUsers();courseAuthMessage("Usuario agregado a la base de datos. Ahora asígnale un curso.",true);
+ if(!supabaseClient){courseAuthMessage("La conexión con Supabase aún no está lista. Recarga la página e inténtalo otra vez.");return}
+ if(button)button.disabled=true;
+ courseAuthMessage("Guardando usuario en Supabase…",true);
+ try{
+  const result=await supabaseClient.from("course_test_users").insert({full_name:name}).select("id,full_name,created_at").single();
+  if(result.error)throw result.error;
+  input.value="";
+  await refreshTestUsers();
+  courseAuthMessage("Usuario "+result.data.full_name+" agregado correctamente.",true);
+ }catch(error){
+  const detail=error?.message||error?.details||String(error);
+  courseAuthMessage("No se pudo guardar el usuario: "+detail);
+  console.error("DataLab / alta de usuario:",error);
+ }finally{
+  if(button)button.disabled=false;
+ }
 });
 $("#courseLogout").addEventListener("click",closeTestUser);
 $("#courseUserAvatar").addEventListener("click",()=>showToast(currentUser?.full_name||"Usuario de prueba"));
