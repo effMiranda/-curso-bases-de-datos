@@ -313,7 +313,7 @@ document.addEventListener("click",e=>{
   const invalid=erTables.find(t=>!t.columns.length||!t.columns.some(c=>c.pk));
   if(invalid){$("#erFeedback").textContent="La tabla "+invalid.name+" necesita al menos una columna y una clave primaria antes de generar SQL.";return;}
   const creates=erTables.map(t=>{
-   const cols=t.columns.filter(c=>!c.reference).map(c=>"  "+c.name+" "+c.type+(c.pk?" PRIMARY KEY":""));
+   const cols=t.columns.map(c=>"  "+c.name+" "+c.type+(c.pk?" PRIMARY KEY":""));
    return "CREATE TABLE "+t.name+" (\\n"+cols.join(",\\n")+"\\n);";
   });
   const foreignKeys=erTables.flatMap(t=>t.columns.filter(c=>c.reference).map(c=>"ALTER TABLE "+t.name+" ADD CONSTRAINT fk_"+t.name+"_"+c.name+" FOREIGN KEY ("+c.name+") REFERENCES "+c.reference.table+"("+c.reference.column+");"));
