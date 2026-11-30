@@ -415,3 +415,5 @@ body.dark .test-user-option{background:var(--surface)}
 @media(max-width:520px){.er-builder{padding:12px}.er-controls button{width:100%}.er-entity{width:100%}.er-builder-footer{align-items:flex-start;flex-direction:column}}
 
 .er-builder-footer button:not(.er-reset){border:0;border-radius:7px;padding:8px 11px;background:var(--accent,#315fa8);color:#fff;font:700 10px Manrope,sans-serif;cursor:pointer}.er-generated{margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.er-column-controls label{flex:1 1 125px}.er-column-controls select{max-width:100%}
