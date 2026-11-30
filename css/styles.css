@@ -428,3 +428,25 @@ body.dark .test-user-option{background:var(--surface)}
 .norm-options button{border:1px solid var(--line,#dce2eb);border-radius:8px;padding:8px 11px;background:transparent;color:inherit;font:600 12px Manrope,sans-serif;cursor:pointer}
 .norm-options button:hover{border-color:var(--accent,#315fa8);background:var(--accent-soft,#eef3fc)}
 .norm-feedback{margin:10px 0 0!important;padding:10px 12px;border-radius:8px;background:var(--accent-soft,#eef3fc);font-size:13px}
+
+
+/* SQL filters and final project */
+.sql-filter-lab{display:grid;gap:12px;margin-top:16px}
+.sql-filter-controls{display:flex;align-items:end;flex-wrap:wrap;gap:8px}
+.sql-filter-controls label{display:grid;gap:6px;min-width:180px;font-size:12px;font-weight:700}
+.sql-filter-controls select,.sql-filter-controls button{min-height:38px;border:1px solid var(--line,#dce2eb);border-radius:8px;padding:8px 11px;background:var(--surface,#fff);color:inherit;font:600 12px Manrope,sans-serif}
+.sql-filter-controls button{cursor:pointer;background:var(--accent,#315fa8);border-color:var(--accent,#315fa8);color:#fff}
+.sql-filter-result{border:1px solid var(--line,#dce2eb);border-radius:10px;overflow-x:auto}
+.sql-filter-result table{width:100%;border-collapse:collapse;font-size:12px}
+.sql-filter-result th,.sql-filter-result td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line,#e5e9ef);white-space:nowrap}
+.sql-filter-result th{font:700 10px "DM Mono",monospace;color:var(--muted,#687386);background:var(--surface-soft,#f5f7fa)}
+.capstone-map{display:grid;grid-template-columns:1fr;gap:7px;margin:16px 0}
+.capstone-map>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line,#dce2eb);border-radius:9px;background:var(--surface,#fff)}
+.capstone-map b{font:700 11px "DM Mono",monospace}
+.capstone-map small{font-size:11px;color:var(--muted,#687386)}
+.capstone-map>span{text-align:center;font:700 11px "DM Mono",monospace;color:var(--accent,#315fa8)}
+.capstone-steps{margin:16px 0;padding:16px;border-radius:12px;background:var(--surface-soft,#f5f7fa)}
+.capstone-steps h3{margin:0 0 10px;font-size:15px}
+.capstone-steps ol{margin:0;padding-left:20px}
+.capstone-steps li{padding:5px 0;font-size:13px;line-height:1.55}
+@media(max-width:560px){.sql-filter-controls{align-items:stretch}.sql-filter-controls label,.sql-filter-controls select,.sql-filter-controls button{width:100%}.capstone-map>div{align-items:flex-start;flex-direction:column;gap:4px}}
