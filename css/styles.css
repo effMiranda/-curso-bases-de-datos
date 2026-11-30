@@ -365,3 +365,25 @@ body.dark .test-user-option{background:var(--surface)}
 .test-user-course-label{display:flex;align-items:center;gap:10px;justify-content:space-between;color:var(--muted);font-size:11px}
 .test-user-course-label select{max-width:65%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);font:inherit}
 .test-user-empty{padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px;text-align:center}
+
+
+/* Laboratorio de consultas SQL */
+.sql-practice{border:1px solid var(--line,#dce2ec);border-radius:14px;padding:16px;background:var(--surface,#fff);margin:18px 0}
+.sql-practice-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted,#697386);font:700 10px/1.4 'DM Mono',monospace;letter-spacing:.06em;margin-bottom:13px}
+.sql-practice-tables{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sql-practice-tables>div{border:1px solid var(--line,#dce2ec);border-radius:10px;padding:12px;min-width:0}
+.sql-practice-tables b,.sql-practice-tables small,.sql-practice-tables code{display:block}
+.sql-practice-tables b{font-size:12px;letter-spacing:.06em}
+.sql-practice-tables small{font-size:10px;color:var(--muted,#697386);margin:4px 0 10px}
+.sql-practice-tables code{font:11px/1.8 'DM Mono',monospace;white-space:normal;color:var(--ink,#18243a)}
+.sql-practice .sql-example{margin:12px 0}
+.sql-practice-actions{display:flex;gap:8px;flex-wrap:wrap}
+.sql-practice-actions button{border:1px solid var(--line,#dce2ec);border-radius:8px;padding:9px 12px;background:var(--accent,#315fa8);color:#fff;font:700 11px Manrope, sans-serif;cursor:pointer}
+.sql-practice-actions button[data-sql-demo="reset"]{background:transparent;color:var(--ink,#18243a)}
+.sql-practice-feedback{font-size:12px;line-height:1.6;margin:12px 0;color:var(--muted,#697386)}
+.sql-practice-result{border:1px solid var(--line,#dce2ec);border-radius:9px;overflow-x:auto;min-height:48px;padding:8px;font-size:11px;color:var(--muted,#697386)}
+.sql-practice-result table{width:100%;border-collapse:collapse;text-align:left}
+.sql-practice-result th,.sql-practice-result td{padding:9px;border-bottom:1px solid var(--line,#dce2ec);white-space:nowrap}
+.sql-practice-result th{font:700 10px 'DM Mono',monospace;color:var(--ink,#18243a)}
+.sql-practice-result td{font-size:11px;color:var(--ink,#18243a)}
+@media(max-width:520px){.sql-practice{padding:12px}.sql-practice-tables{grid-template-columns:1fr}.sql-practice-actions button{flex:1 1 100%}}
