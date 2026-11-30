@@ -69,13 +69,19 @@ const $$=s=>document.querySelectorAll(s);
 const firstLessonMarkup=$("#lessonContent").innerHTML;
 function showToast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
 function saveProgress(){localStorage.setItem("datalab-completed",JSON.stringify([...completed]));updateProgress();persistCourseProgress()}
-async function persistCourseProgress(){
- if(!currentUser||!supabaseClient)return;
- const status=$("#courseSaveStatus");if(status)status.textContent="Guardando en la base de datos…";
- const payload={user_id:currentUser.id,completed_lessons:[...completed],current_lesson:currentLesson,quiz_results:quizScores,reflections,updated_at:new Date().toISOString()};
- const {error}=await supabaseClient.from("course_test_progress").upsert(payload,{onConflict:"user_id"});
- if(status)status.textContent=error?"Error al guardar":"Guardado en la base de datos";
- if(error)console.error("Progreso:",error.message);
+let progressSaveQueue=Promise.resolve();
+function persistCourseProgress(){
+ if(!currentUser||!supabaseClient)return progressSaveQueue;
+ const userId=currentUser.id;
+ const status=$("#courseSaveStatus");
+ if(status)status.textContent="Guardando en la base de datos…";
+ const payload={user_id:userId,completed_lessons:[...completed],current_lesson:currentLesson,quiz_results:{...quizScores},reflections:{...reflections},updated_at:new Date().toISOString()};
+ progressSaveQueue=progressSaveQueue.then(async()=>{
+  const {error}=await supabaseClient.from("course_test_progress").upsert(payload,{onConflict:"user_id"});
+  if(currentUser?.id===userId&&status)status.textContent=error?"Error al guardar":"Guardado en la base de datos";
+  if(error)console.error("Progreso:",error.message);
+ });
+ return progressSaveQueue;
 }
 function updateProgress(){const n=completed.size,p=Math.round(n/8*100);$("#progressPercent").textContent=p+"%";$("#progressBar").style.width=p+"%";$("#progressText").textContent=n+" de 8 clases completadas";const num=$("#currentLessonNumber"),name=$("#currentLessonName"),hint=$("#currentLessonHint");if(num)num.innerHTML=String(currentLesson+1).padStart(2,"0")+" <small class=\"muted-strong\">/ 08</small>";if(name)name.textContent=lessonData[currentLesson].title;if(hint)hint.textContent=completed.has(currentLesson)?"Clase completada":n===0?"Tu primera clase te espera":"Retoma tu aprendizaje";$$(".lesson-link").forEach((el,i)=>{el.querySelector(".lesson-number").classList.toggle("done",completed.has(i));el.querySelector(".lesson-state").textContent=completed.has(i)?"✓":i===currentLesson?"●":"○"})}
 function openLesson(i){currentLesson=Math.max(0,Math.min(7,i));$("[data-view=\"inicio\"]").classList.remove("active");answers={};submitted=false;$("#homeView").classList.remove("active");$("#lessonView").classList.add("active");$("#crumbCurrent").textContent="Clase "+String(i+1).padStart(2,"0");$("#lessonEyebrow").textContent=lessonData[i].eyebrow;$("#lessonTitle").innerHTML=lessonData[i].title.replace(/(relacional|foráneas|tablas|entidad-relación|Normalización|restricciones|JOIN|integrador)/i,"<em>$1.</em>");$("#lessonIntro").textContent=lessonData[i].intro;$("#lessonTime").textContent=lessonData[i].time;$("#lessonContent").classList.toggle("future-lesson",i>0);if(i===0){$("#lessonContent").innerHTML=firstLessonMarkup}else{$("#lessonContent").innerHTML=buildComingLesson(i)}if(i===3)renderErBuilder();const reflectionField=$("#reflection");if(reflectionField)reflectionField.value=reflections[currentLesson]||"";renderQuiz();const savedQuiz=quizScores[currentLesson];if(savedQuiz){const scoreLabel=$("#quizScore");if(scoreLabel)scoreLabel.textContent="Último resultado guardado: "+savedQuiz.score+"/"+savedQuiz.total;}updateProgress();persistCourseProgress();$$(".lesson-link").forEach((el,j)=>el.classList.toggle("active",j===i));$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
