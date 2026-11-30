@@ -107,19 +107,28 @@ let testUsers=[];
 async function refreshTestUsers(){
  const list=$("#testUserList");
  if(!list||!supabaseClient)return;
- list.innerHTML='<div class="test-user-empty">Cargando usuarios desde la base de datos…</div>';
- const [{data:users,error:userError},{data:enrollments,error:enrollError}]=await Promise.all([
-  supabaseClient.from("course_test_users").select("id,full_name,created_at").order("full_name"),
-  supabaseClient.from("course_test_enrollments").select("user_id,course_id")
- ]);
- if(userError||enrollError){
-  list.innerHTML='<div class="test-user-empty">No se pudo cargar la lista. '+escapeHtml(userError?.message||enrollError?.message||"Revisa la configuración")+'</div>';
-  courseAuthMessage("Falta configurar las tablas de usuarios en Supabase.");
-  return;
+ list.innerHTML='<div class="test-user-empty">Conectando y consultando usuarios…</div>';
+ courseAuthMessage("Consultando usuarios en Supabase…",true);
+ try{
+  const usersResult=await supabaseClient.from("course_test_users").select("id,full_name,created_at").order("full_name");
+  if(usersResult.error)throw new Error("Usuarios: "+usersResult.error.message);
+  const users=usersResult.data||[];
+  testUsers=users.map(u=>({...u,course_id:""}));
+  renderTestUsers();
+  const enrollResult=await supabaseClient.from("course_test_enrollments").select("user_id,course_id");
+  if(enrollResult.error){
+   courseAuthMessage("Se cargaron los usuarios, pero no las asignaciones: "+enrollResult.error.message);
+   return;
+  }
+  const assigned=new Map((enrollResult.data||[]).map(x=>[x.user_id,x.course_id]));
+  testUsers=testUsers.map(u=>({...u,course_id:assigned.get(u.id)||""}));
+  renderTestUsers();
+  courseAuthMessage(users.length?"Usuarios cargados correctamente.":"Conexión correcta. Todavía no hay usuarios registrados.",true);
+ }catch(error){
+  list.innerHTML='<div class="test-user-empty">No se pudo consultar la base de datos.</div>';
+  courseAuthMessage("Error al conectar con Supabase: "+(error?.message||String(error)));
+  console.error("DataLab / carga de usuarios:",error);
  }
- const assigned=new Map((enrollments||[]).map(x=>[x.user_id,x.course_id]));
- testUsers=(users||[]).map(u=>({...u,course_id:assigned.get(u.id)||""}));
- renderTestUsers();
 }
 function renderTestUsers(){
  const list=$("#testUserList");if(!list)return;
@@ -179,10 +188,18 @@ document.addEventListener("change",e=>{
 });
 async function initCourseUsers(){
  const cfg=window.DATALAB_SUPABASE;
- if(!window.supabase||!cfg?.url||!cfg?.publishableKey){courseAuthMessage("No se pudo cargar la conexión con Supabase.");return}
- supabaseClient=window.supabase.createClient(cfg.url,cfg.publishableKey);
- const status=$("#courseAuthMessage");if(status)status.textContent="Conectando con la base de datos…";
- await refreshTestUsers();
+ if(!window.supabase||!cfg?.url||!cfg?.publishableKey){
+  courseAuthMessage("No se cargó Supabase. Comprueba la conexión a internet y recarga la página.");
+  return;
+ }
+ try{
+  supabaseClient=window.supabase.createClient(cfg.url,cfg.publishableKey);
+  courseAuthMessage("Conectando con Supabase…",true);
+  await refreshTestUsers();
+ }catch(error){
+  courseAuthMessage("No se pudo iniciar la conexión: "+(error?.message||String(error)));
+  console.error("DataLab / inicio Supabase:",error);
+ }
 }
 initCourseUsers();
 // Mini laboratorio: relación uno a muchos
