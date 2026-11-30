@@ -76,10 +76,15 @@ function persistCourseProgress(){
  const status=$("#courseSaveStatus");
  if(status)status.textContent="Guardando en la base de datos…";
  const payload={user_id:userId,completed_lessons:[...completed],current_lesson:currentLesson,quiz_results:{...quizScores},reflections:{...reflections},updated_at:new Date().toISOString()};
- progressSaveQueue=progressSaveQueue.then(async()=>{
-  const {error}=await supabaseClient.from("course_test_progress").upsert(payload,{onConflict:"user_id"});
-  if(currentUser?.id===userId&&status)status.textContent=error?"Error al guardar":"Guardado en la base de datos";
-  if(error)console.error("Progreso:",error.message);
+ progressSaveQueue=progressSaveQueue.catch(()=>{}).then(async()=>{
+  try{
+   const {error}=await supabaseClient.from("course_test_progress").upsert(payload,{onConflict:"user_id"});
+   if(error)throw error;
+   if(currentUser?.id===userId&&status)status.textContent="Guardado en la base de datos";
+  }catch(error){
+   if(currentUser?.id===userId&&status)status.textContent="Error al guardar";
+   console.error("Progreso:",error?.message||error);
+  }
  });
  return progressSaveQueue;
 }
