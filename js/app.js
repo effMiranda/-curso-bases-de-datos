@@ -226,8 +226,11 @@ async function loadTestProgress(user){
  localStorage.setItem("datalab-completed",JSON.stringify([...completed]));
 }
 async function openCourseFor(user){
+ if(courseOpening)return;
  const enrollment=testUsers.find(u=>u.id===user.id)?.course_id;
  if(!enrollment){courseAuthMessage("Primero debes asignarle un curso a este usuario.");return}
+ courseOpening=true;
+ const buttons=$("#testUserList [data-test-user]");buttons.forEach(button=>button.disabled=true);
  try{
   await loadTestProgress(user);currentUser=user;
   $("#courseAuth").hidden=true;$("#courseApp").hidden=false;
@@ -236,6 +239,7 @@ async function openCourseFor(user){
   $("#continueBtn").textContent=completed.size===0?"Comenzar curso →":completed.size===8?"Repasar el curso →":"Continuar clase "+String(currentLesson+1).padStart(2,"0")+" →";
   const status=$("#courseSaveStatus");if(status)status.textContent="Guardado en la base de datos";
  }catch(error){courseAuthMessage("No se pudo abrir el progreso: "+error.message)}
+ finally{courseOpening=false;buttons.forEach(button=>button.disabled=false)}
 }
 function closeTestUser(){
  currentUser=null;$("#courseApp").hidden=true;$("#courseAuth").hidden=false;
