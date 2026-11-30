@@ -90,7 +90,7 @@
     const payload={project_id:selectedProject,owner_id:user.id,data,updated_at:new Date().toISOString()};
     const q=editingId?client.from("lab_records").update(payload).eq("id",editingId):client.from("lab_records").insert(payload);
     const {error}=await q;if(error){say($("recordFeedback"),fail(error));return;}
-    editingId=null;$("recordJson").value=JSON.stringify({nombre:"Producto de prueba",stock:25,activo:true},null,2);say($("recordFeedback"),"Registro guardado en Supabase.",true);await loadRecords();
+    editingId=null;$("saveRecordBtn").textContent="Guardar registro";$("recordJson").value=JSON.stringify({nombre:"Producto de prueba",stock:25,activo:true},null,2);say($("recordFeedback"),"Registro guardado en Supabase.",true);await loadRecords();
   });
   $("recordsList").addEventListener("click",async e=>{
     const edit=e.target.closest("[data-edit-record]");if(edit){const r=records.find(x=>x.id===edit.dataset.editRecord);if(r){editingId=r.id;$("recordJson").value=JSON.stringify(r.data,null,2);$("saveRecordBtn").textContent="Actualizar registro";}return;}
