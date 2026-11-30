@@ -467,3 +467,12 @@ body.dark .test-user-option{background:var(--surface)}
 .capstone-rubric>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line,#e5e9ef);font-size:12px}
 .capstone-rubric>div b{font:700 11px "DM Mono",monospace;white-space:nowrap}
 .capstone-rubric p{margin:12px 0 0;color:var(--muted,#687386);font-size:12px;line-height:1.5}
+
+
+.relationship-lab{display:grid;gap:10px;margin-top:16px}
+.relationship-case{padding:14px;border:1px solid var(--line,#dce2eb);border-radius:10px;background:var(--surface,#fff)}
+.relationship-case>b{display:block;font-size:12px;line-height:1.6;margin-bottom:10px}
+.relationship-case>div{display:flex;gap:8px;flex-wrap:wrap}
+.relationship-case button{border:1px solid var(--line,#dce2eb);border-radius:7px;padding:7px 15px;background:var(--surface-2,#f0f3f9);color:inherit;font:700 12px "DM Mono",monospace}
+.relationship-case button:hover{border-color:var(--accent,#6658e8);color:var(--accent,#6658e8)}
+.relationship-case p{margin:10px 0 0;color:var(--muted,#78839a);font-size:12px;line-height:1.55}
