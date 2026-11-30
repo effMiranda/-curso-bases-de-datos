@@ -239,6 +239,15 @@ async function refreshTestUsers(){
 function renderTestUsers(){
  const list=$("#testUserList");if(!list)return;
  list.innerHTML=testUsers.length?testUsers.map(u=>'<div class="test-user-row"><button type="button" class="test-user-option" data-test-user="'+u.id+'"><span class="test-user-avatar">'+escapeHtml(u.full_name.trim().charAt(0).toUpperCase())+'</span><span class="test-user-name">'+escapeHtml(u.full_name)+'</span><span class="test-user-arrow">Entrar →</span></button><label class="test-user-course-label">Curso asignado<select data-enroll-user="'+u.id+'"><option value="">Sin curso asignado</option><option value="'+COURSE_ID+'" '+(u.course_id===COURSE_ID?"selected":"")+'>'+COURSE_NAME+'</option></select></label></div>').join(""):'<div class="test-user-empty">Todavía no hay usuarios. Agrega el primero para comenzar.</div>';
+ // Evento directo en cada botón: evita que el acceso dependa de la delegación
+ // de eventos del contenedor en navegadores móviles.
+ list.querySelectorAll("[data-test-user]").forEach(button=>{
+  button.addEventListener("click",()=>{
+   const user=testUsers.find(u=>String(u.id)===String(button.dataset.testUser));
+   if(user)openCourseFor(user);
+   else courseAuthMessage("No se encontró el usuario seleccionado. Recarga la lista.");
+  });
+ });
 }
 async function loadTestProgress(user){
  const {data,error}=await supabaseClient.from("course_test_progress").select("*").eq("user_id",user.id).maybeSingle();
@@ -283,10 +292,7 @@ function closeTestUser(){
  currentUser=null;$("#courseApp").hidden=true;$("#courseAuth").hidden=false;
  refreshTestUsers();courseAuthMessage("");
 }
-$("#testUserList").addEventListener("click",e=>{
- const btn=e.target.closest("[data-test-user]");if(!btn)return;
- const user=testUsers.find(u=>u.id===btn.dataset.testUser);if(user)openCourseFor(user);
-});
+// El acceso se enlaza directamente al botón dentro de renderTestUsers().
 $("#testUserList").addEventListener("change",async e=>{
  const select=e.target.closest("[data-enroll-user]");if(!select)return;
  if(!supabaseClient){courseAuthMessage("Supabase todavía no está conectado.");return}
