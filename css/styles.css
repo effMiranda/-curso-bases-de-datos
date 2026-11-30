@@ -476,3 +476,5 @@ body.dark .test-user-option{background:var(--surface)}
 .relationship-case button{border:1px solid var(--line,#dce2eb);border-radius:7px;padding:7px 15px;background:var(--surface-2,#f0f3f9);color:inherit;font:700 12px "DM Mono",monospace}
 .relationship-case button:hover{border-color:var(--accent,#6658e8);color:var(--accent,#6658e8)}
 .relationship-case p{margin:10px 0 0;color:var(--muted,#78839a);font-size:12px;line-height:1.55}
+
+.course-card:focus-visible{outline:3px solid var(--accent,#6658e8);outline-offset:3px}
