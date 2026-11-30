@@ -366,7 +366,7 @@ document.addEventListener("click",e=>{
    return "CREATE TABLE "+t.name+" (\\n"+cols.join(",\\n")+"\\n);";
   });
   const foreignKeys=erTables.flatMap(t=>t.columns.filter(c=>c.reference).map(c=>"ALTER TABLE "+t.name+" ADD CONSTRAINT fk_"+t.name+"_"+c.name+" FOREIGN KEY ("+c.name+") REFERENCES "+c.reference.table+"("+c.reference.column+");"));
-  const sql=creates.join("\\n\\n")+(foreignKeys.length?"\\n\\n-- Relaciones (se agregan después de crear todas las tablas)\\n"+foreignKeys.join("\\n"):"");
+  const sql=creates.join("\n\n")+(foreignKeys.length?"\n\n-- Relaciones (se agregan después de crear todas las tablas)\n"+foreignKeys.join("\n"):"");
   const output=$("#erGeneratedSql");output.hidden=false;output.querySelector("code").textContent=sql;
   $("#erFeedback").textContent="SQL PostgreSQL generado. Crea primero todas las tablas y luego agrega las FK; revisa nombres y reglas antes de ejecutarlo.";
  }
