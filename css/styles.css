@@ -594,3 +594,34 @@ img,svg,video,canvas{max-width:100%;height:auto}
  .content-block{padding:13px}
  .insight{padding:10px}
 }
+
+
+/* EffLab · identidad y diccionario interactivo */
+.auth-brand,.brand strong{letter-spacing:-.6px}
+.brand small{letter-spacing:1.1px}
+.glossary-nav-link{width:100%;text-align:left}
+.glossary-modal{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:18px}
+.glossary-modal.open{display:flex}
+.glossary-backdrop{position:absolute;inset:0;border:0;background:rgba(5,10,22,.68);backdrop-filter:blur(5px)}
+.glossary-panel{position:relative;z-index:1;width:min(720px,100%);max-height:min(86vh,900px);overflow:hidden;display:flex;flex-direction:column;background:var(--surface,#fff);color:var(--ink,#1e293b);border:1px solid var(--line,#dce2ec);border-radius:18px;box-shadow:0 25px 80px #0004}
+.glossary-header{display:flex;justify-content:space-between;gap:16px;padding:22px 22px 14px}
+.glossary-header h2{font-size:clamp(20px,4vw,27px);margin:6px 0}
+.glossary-header p{font-size:13px;color:var(--muted,#718096);margin:0;line-height:1.5}
+.glossary-close{flex:0 0 38px;height:38px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;font-size:18px}
+.glossary-search{display:flex;align-items:center;gap:10px;margin:0 22px 12px;padding:0 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);font-size:22px}
+.glossary-search input{width:100%;min-width:0;padding:13px 0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:14px}
+.glossary-categories{display:flex;gap:7px;padding:0 22px 12px;overflow-x:auto}
+.glossary-categories button{white-space:nowrap;border:1px solid var(--line);border-radius:99px;background:var(--surface-2);color:var(--muted);padding:7px 12px;font-size:11px}
+.glossary-categories button.active{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.glossary-results{overflow:auto;padding:0 22px 16px;display:grid;gap:10px}
+.glossary-entry{border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:13px}
+.glossary-entry-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.glossary-entry h3{margin:0;font-size:15px}
+.glossary-entry .glossary-category{font-size:10px;color:var(--accent,#7468e8);font-weight:700}
+.glossary-entry p{font-size:13px;line-height:1.6;margin:7px 0;color:var(--muted,#718096)}
+.glossary-entry .glossary-example{font-size:12px;line-height:1.55;padding:9px 11px;border-radius:8px;background:var(--surface);color:var(--ink)}
+.glossary-empty{padding:25px;text-align:center;color:var(--muted)}
+.glossary-credit{padding:12px 22px;border-top:1px solid var(--line);font-size:10px;letter-spacing:1px;color:var(--muted)}
+.glossary-credit span{color:var(--accent)}
+body.glossary-open{overflow:hidden}
+@media(max-width:600px){.glossary-modal{padding:8px}.glossary-panel{max-height:92vh;border-radius:14px}.glossary-header{padding:17px 15px 12px}.glossary-search{margin:0 15px 10px}.glossary-categories{padding-left:15px;padding-right:15px}.glossary-results{padding:0 15px 14px}.glossary-credit{padding:10px 15px}}
