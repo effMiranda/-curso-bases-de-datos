@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261201-07">
+  <link rel="stylesheet" href="css/styles.css?v=20261201-08">
 </head>
 <body>
   <section class="course-auth" id="courseAuth" aria-labelledby="authTitle">
@@ -85,6 +85,12 @@
           </div>
         </div>
 
+        <section class="beginner-start" aria-label="Orientación para comenzar">
+          <div class="beginner-start-icon">✦</div>
+          <div class="beginner-start-copy"><span class="eyebrow">NO NECESITAS EXPERIENCIA PREVIA</span><h2>¿Es tu primera vez aprendiendo bases de datos?</h2><p>Empieza por la clase 01. Avanza a tu ritmo: cada concepto se explica con ejemplos y ejercicios. Si aparece una palabra desconocida, abre el diccionario.</p></div>
+          <button type="button" class="beginner-glossary-btn" id="homeOpenGlossary">Consultar diccionario ↗</button>
+        </section>
+
         <div class="stats-grid">
           <article class="stat-card"><div class="stat-top"><span>PROGRESO DEL CURSO</span><span class="stat-icon purple">↗</span></div><strong id="progressPercent">0%</strong><div class="progress-track"><span id="progressBar"></span></div><small id="progressText">0 de 8 clases completadas</small></article>
           <article class="stat-card"><div class="stat-top"><span>CLASE ACTUAL</span><span class="stat-icon blue">▤</span></div><strong id="currentLessonNumber">01 <small class="muted-strong">/ 08</small></strong><small id="currentLessonName">Modelo relacional</small><div class="stat-foot" id="currentLessonHint">Tu punto de partida</div></article>
@@ -111,7 +117,7 @@
           <div class="eyebrow" id="lessonEyebrow">MÓDULO 01 · FUNDAMENTOS</div>
           <h1 id="lessonTitle">El modelo <em>relacional.</em></h1>
           <p id="lessonIntro">Una base de datos bien diseñada comienza con una buena estructura.</p>
-          <div class="lesson-meta"><span>◷ <b id="lessonTime">12 minutos</b></span><span>▤ Lectura y práctica</span><span>✳ Evaluación breve</span></div>
+          <div class="lesson-meta"><span>◷ <b id="lessonTime">12 minutos</b></span><span>▤ Lectura y práctica</span><span>✳ Evaluación breve</span><button type="button" class="lesson-glossary-btn" id="lessonOpenGlossary">¿Qué significa una palabra?</button></div>
         </div>
         <div class="lesson-layout">
           <article class="lesson-content" id="lessonContent">
@@ -193,6 +199,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js?v=20261129-2"></script>
-  <script src="js/app.js?v=20261201-08"></script>
+  <script src="js/app.js?v=20261201-09"></script>
 </body>
 </html>
