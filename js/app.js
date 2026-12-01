@@ -326,28 +326,19 @@ window.dataLabEnterClick=function(userId){
 $("#testUserList").addEventListener("click",async e=>{
  const btn=e.target.closest("[data-delete-user]");if(!btn)return;
  const id=btn.dataset.deleteUser,user=testUsers.find(u=>String(u.id)===String(id));if(!user)return;
- const pin=prompt("Ingresa la clave para eliminar a "+user.full_name+":");if(pin===null)return;
- if(pin!=="860803"){courseAuthMessage("Clave incorrecta. No se eliminó ningún usuario.");return;}
+ const pin=prompt("Ingresa tu clave de administración para eliminar a "+user.full_name+":");if(pin===null)return;
+ if(!pin.trim()){courseAuthMessage("Debes ingresar la clave de administración.");return;}
  if(!confirm("¿Eliminar definitivamente a "+user.full_name+" y también su matrícula y progreso?"))return;
- btn.disabled=true;courseAuthMessage("Eliminando usuario y sus datos…",true);
+ btn.disabled=true;courseAuthMessage("Verificando autorización y eliminando usuario…",true);
  try{
-  const p=await supabaseClient.from("course_test_progress").delete().eq("user_id",id).select("user_id");
-  if(p.error)throw new Error("No se pudo borrar el progreso: "+p.error.message);
-  const en=await supabaseClient.from("course_test_enrollments").delete().eq("user_id",id).select("user_id");
-  if(en.error)throw new Error("No se pudo borrar la matrícula: "+en.error.message);
-  const u=await supabaseClient.from("course_test_users").delete().eq("id",id).select("id,full_name");
-  if(u.error)throw new Error("Supabase rechazó la eliminación del usuario: "+u.error.message);
-  if(!u.data||u.data.length===0)throw new Error("Supabase no confirmó ninguna fila eliminada para el ID "+id+". Puede ser un permiso RLS o un ID que no coincide.");
-  // Verificación independiente: consultar el mismo ID después del DELETE.
-  const check=await supabaseClient.from("course_test_users").select("id,full_name").eq("id",id).maybeSingle();
-  if(check.error)throw new Error("El DELETE respondió, pero falló la verificación posterior: "+check.error.message);
-  if(check.data)throw new Error("FALLO CONFIRMADO: Supabase todavía devuelve el usuario '"+check.data.full_name+"' (ID "+id+"). El borrado no quedó aplicado; revisar política RLS/DELETE o triggers de la tabla.");
+  const {data,error}=await supabaseClient.functions.invoke("delete-test-user",{body:{userId:id,adminKey:pin}});
+  if(error)throw new Error(error.message||"No se pudo contactar la función segura de eliminación.");
+  if(!data?.success)throw new Error(data?.error||"El servidor no confirmó la eliminación.");
   await refreshTestUsers();
-  const stillInList=Array.from($("#testUserList").querySelectorAll("[data-test-user]")).some(el=>String(el.dataset.testUser)===String(id));
-  if(stillInList)throw new Error("La base de datos ya no devuelve el usuario, pero la lista de pantalla todavía lo muestra. Es un problema de actualización visual; recarga la página.");
-  courseAuthMessage("Verificado: '"+(u.data[0].full_name||"Usuario")+"' ya no existe en course_test_users. Se confirmó el borrado y la lista se actualizó.",true);
+  if(testUsers.some(u=>String(u.id)===String(id)))throw new Error("El servidor confirmó el borrado, pero el usuario sigue apareciendo en la consulta actual. Recarga y revisa.");
+  courseAuthMessage("Verificado: '"+user.full_name+"' y sus datos asociados fueron eliminados.",true);
  }catch(err){
-  console.error("DataLab / eliminación:",err);
+  console.error("DataLab / eliminación segura:",err);
   courseAuthMessage("No se pudo eliminar: "+(err.message||String(err)));
   btn.disabled=false;
  }
