@@ -639,8 +639,9 @@ function showGlossaryTooltip(button){
 }
 function applyGlossaryHints(){
  const roots=[$("#lessonContent"),$("#lessonIntro"),$("#lessonTitle")].filter(Boolean);
- const escaped=glossaryAliases.map(x=>x[0].split("").map(ch=>".*+?^${}()|[]\\".includes(ch)?"\\"+ch:ch).join(""));
- const pattern=new RegExp("(?<![\\p{L}\\p{N}_])("+escaped.join("|")+")(?![\\p{L}\\p{N}_])","giu");
+ const usableAliases=glossaryAliases.filter(x=>x[0].toLocaleUpperCase("es")!=="AS");
+ const escaped=usableAliases.map(x=>x[0].split("").map(ch=>".*+?^${}()|[]\\".includes(ch)?"\\"+ch:ch).join(""));
+ const pattern=new RegExp("(^|[^\\p{L}\\p{N}_])("+escaped.join("|")+")(?![\\p{L}\\p{N}_])","giu");
  roots.forEach(root=>{
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
    acceptNode(node){
@@ -654,12 +655,13 @@ function applyGlossaryHints(){
   nodes.forEach(node=>{
    const value=node.nodeValue,frag=document.createDocumentFragment();let last=0,match;pattern.lastIndex=0;
    while((match=pattern.exec(value))){
-    if(match.index>last)frag.append(document.createTextNode(value.slice(last,match.index)));
-    const alias=glossaryAliases.find(x=>x[0].toLocaleLowerCase("es")===match[0].toLocaleLowerCase("es"));
+    const termStart=match.index+match[1].length;
+    if(termStart>last)frag.append(document.createTextNode(value.slice(last,termStart)));
+    const alias=usableAliases.find(x=>x[0].toLocaleLowerCase("es")===match[2].toLocaleLowerCase("es"));
     const button=document.createElement("button");button.type="button";button.className="glossary-term";
-    button.dataset.glossaryTerm=alias?alias[1]:match[0];button.textContent=match[0];
-    button.title="Ver explicación de "+match[0];button.setAttribute("aria-label","Ver explicación de "+match[0]);
-    frag.append(button);last=match.index+match[0].length;
+    button.dataset.glossaryTerm=alias?alias[1]:match[2];button.textContent=match[2];
+    button.title="Ver explicación de "+match[2];button.setAttribute("aria-label","Ver explicación de "+match[2]);
+    frag.append(button);last=termStart+match[2].length;pattern.lastIndex=last;
    }
    if(last<value.length)frag.append(document.createTextNode(value.slice(last)));
    if(last)node.parentNode.replaceChild(frag,node);
