@@ -238,7 +238,7 @@ async function refreshTestUsers(){
 }
 function renderTestUsers(){
  const list=$("#testUserList");if(!list)return;
- list.innerHTML=testUsers.length?testUsers.map(u=>'<div class="test-user-row"><button type="button" class="test-user-option" data-test-user="'+u.id+'"><span class="test-user-avatar">'+escapeHtml((u.full_name||"U").trim().charAt(0).toUpperCase())+'</span><span class="test-user-name">'+escapeHtml(u.full_name||"Usuario")+'</span><span class="test-user-arrow">Entrar →</span></button><label class="test-user-course-label">Curso asignado<select data-enroll-user="'+u.id+'"><option value="">Sin curso asignado</option><option value="'+COURSE_ID+'" '+(u.course_id===COURSE_ID?"selected":"")+'>'+COURSE_NAME+'</option></select></label></div>').join(""):'<div class="test-user-empty">Todavía no hay usuarios. Agrega el primero para comenzar.</div>';
+ list.innerHTML=testUsers.length?testUsers.map(u=>'<div class="test-user-row"><button type="button" class="test-user-option" data-test-user="'+u.id+'" onclick="window.dataLabEnterClick(this.dataset.testUser);return false;"><span class="test-user-avatar">'+escapeHtml((u.full_name||"U").trim().charAt(0).toUpperCase())+'</span><span class="test-user-name">'+escapeHtml(u.full_name||"Usuario")+'</span><span class="test-user-arrow">Entrar →</span></button><label class="test-user-course-label">Curso asignado<select data-enroll-user="'+u.id+'"><option value="">Sin curso asignado</option><option value="'+COURSE_ID+'" '+(u.course_id===COURSE_ID?"selected":"")+'>'+COURSE_NAME+'</option></select></label></div>').join(""):'<div class="test-user-empty">Todavía no hay usuarios. Agrega el primero para comenzar.</div>';
 }
 async function loadTestProgress(user){
  const {data,error}=await supabaseClient.from("course_test_progress").select("*").eq("user_id",user.id).maybeSingle();
@@ -282,15 +282,30 @@ function closeTestUser(){
  $("#homeView").classList.add("active");
  refreshTestUsers();courseAuthMessage("");
 }
-// Un solo manejador delegado para los botones de acceso.
-$("#testUserList").addEventListener("click",e=>{
- const btn=e.target.closest("[data-test-user]");
- if(!btn)return;
- e.preventDefault();
- const user=testUsers.find(u=>String(u.id)===String(btn.dataset.testUser));
- if(!user){courseAuthMessage("No se encontró el usuario seleccionado. Actualiza la página.");return;}
- openCourseFor(user);
-});
+// Entrada explícita desde el botón; muestra confirmación antes de consultar el progreso.
+window.dataLabEnterClick=function(userId){
+ const msg=$("#courseAuthMessage");
+ if(msg){msg.style.color="#168765";msg.textContent="Clic detectado. Abriendo el curso…";}
+ const user=testUsers.find(u=>String(u.id)===String(userId));
+ if(!user){courseAuthMessage("Clic detectado, pero no se encontró el usuario.");return;}
+ currentUser=user;
+ $("#courseAuth").hidden=true;
+ $("#courseApp").hidden=false;
+ $("#courseUserAvatar").textContent=(user.full_name||"U").trim().charAt(0).toUpperCase();
+ const status=$("#courseSaveStatus");
+ if(status)status.textContent="Curso abierto · cargando progreso…";
+ courseOpening=false;
+ loadTestProgress(user).then(()=>{
+  updateProgress();
+  $("#continueBtn").textContent=completed.size===0?"Comenzar curso →":completed.size===8?"Repasar el curso →":"Continuar clase "+String(currentLesson+1).padStart(2,"0")+" →";
+  if(status)status.textContent="Guardado en la base de datos";
+ }).catch(error=>{
+  console.error("DataLab / carga de progreso:",error);
+  updateProgress();
+  if(status)status.textContent="Curso abierto · progreso no disponible";
+  showToast("Entraste al curso, pero no se pudo recuperar el progreso.");
+ });
+};
 $("#testUserList").addEventListener("change",async e=>{
  const select=e.target.closest("[data-enroll-user]");if(!select)return;
  if(!supabaseClient){courseAuthMessage("Supabase todavía no está conectado.");return}
