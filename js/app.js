@@ -20,7 +20,11 @@ const quizzes=[
 {q:"¿Cuál es la función principal de una PK?",a:["Identificar de forma única cada fila","Guardar varias direcciones","Permitir valores duplicados","Ordenar automáticamente la tabla"],c:0,e:"Una PK identifica un registro de manera única y no admite NULL."},
 {q:"¿Qué es una FK?",a:["Una clave que siempre es texto","Una columna que referencia una clave única de otra tabla","Una copia de toda la tabla","Un índice para ordenar"],c:1,e:"Una FK mantiene una referencia válida hacia otra tabla."},
 {q:"¿Una PK puede repetirse?",a:["Sí, siempre","Solo cuando es numérica","No","Solo si la tabla está vacía"],c:2,e:"La unicidad es una propiedad esencial de la PK."},
-{q:"¿Puede repetirse el valor de una FK?",a:["Nunca","Sí, por ejemplo cuando varios pedidos pertenecen al mismo usuario","Solo si es NULL","Solo en tablas temporales"],c:1,e:"En una relación 1:N, muchas filas pueden referenciar la misma fila padre."}
+{q:"¿Puede repetirse el valor de una FK?",a:["Nunca","Sí, por ejemplo cuando varios pedidos pertenecen al mismo usuario","Solo si es NULL","Solo en tablas temporales"],c:1,e:"En una relación 1:N, muchas filas pueden referenciar la misma fila padre."},
+{q:"¿Qué ocurre si guardas un pedido con id_usuario = 99 y ese usuario no existe?",a:["La FK rechaza la referencia","La base crea el usuario","El pedido se guarda sin relación","El ID se convierte en cero"],c:0,e:"La integridad referencial impide guardar una FK que no encuentre una clave válida en la tabla referenciada."},
+{q:"¿Cuál puede ser una clave primaria?",a:["Un nombre que se repite","Un identificador id autogenerado","Una descripción larga","Una fecha que puede quedar vacía"],c:1,e:"Un identificador sustituto es una opción común si es único, no nulo y estable."},
+{q:"¿Qué es una clave compuesta?",a:["Una clave que combina dos o más columnas","Una FK que apunta a dos bases","Una clave que siempre es texto","Una copia de la PK"],c:0,e:"Dos o más columnas pueden formar juntas la PK; por ejemplo id_pedido + id_producto."},
+{q:"¿Para qué sirve ON DELETE RESTRICT?",a:["Borrar automáticamente los registros relacionados","Impedir borrar el padre mientras tenga filas relacionadas","Permitir FK duplicadas","Cambiar la PK"],c:1,e:"RESTRICT protege los registros dependientes hasta resolver sus referencias."}
 ],
 [
 {q:"Un cliente puede tener muchos pedidos. ¿Qué relación es?",a:["1:1","1:N","N:M","N:1 en ambos sentidos"],c:1,e:"Un cliente tiene muchos pedidos; cada pedido pertenece a un cliente."},
