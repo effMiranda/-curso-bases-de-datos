@@ -89,7 +89,7 @@ function persistCourseProgress(){
  return progressSaveQueue;
 }
 function updateProgress(){const n=completed.size,p=Math.round(n/8*100);$("#progressPercent").textContent=p+"%";$("#progressBar").style.width=p+"%";$("#progressText").textContent=n+" de 8 clases completadas";const num=$("#currentLessonNumber"),name=$("#currentLessonName"),hint=$("#currentLessonHint");if(num)num.innerHTML=String(currentLesson+1).padStart(2,"0")+" <small class=\"muted-strong\">/ 08</small>";if(name)name.textContent=lessonData[currentLesson].title;if(hint)hint.textContent=completed.has(currentLesson)?"Clase completada":n===0?"Tu primera clase te espera":"Retoma tu aprendizaje";$$(".lesson-link").forEach((el,i)=>{el.querySelector(".lesson-number").classList.toggle("done",completed.has(i));el.querySelector(".lesson-state").textContent=completed.has(i)?"✓":i===currentLesson?"●":"○"})}
-function openLesson(i){currentLesson=Math.max(0,Math.min(7,i));$("[data-view=\"inicio\"]").classList.remove("active");answers={};submitted=false;$("#homeView").classList.remove("active");$("#lessonView").classList.add("active");$("#crumbCurrent").textContent="Clase "+String(i+1).padStart(2,"0");$("#lessonEyebrow").textContent=lessonData[i].eyebrow;$("#lessonTitle").innerHTML=lessonData[i].title.replace(/(relacional|foráneas|tablas|entidad-relación|Normalización|restricciones|JOIN|integrador)/i,"<em>$1.</em>");$("#lessonIntro").textContent=lessonData[i].intro;$("#lessonTime").textContent=lessonData[i].time;$("#lessonContent").classList.toggle("future-lesson",i>0);if(i===0){$("#lessonContent").innerHTML=firstLessonMarkup}else{$("#lessonContent").innerHTML=buildComingLesson(i)}if(i===3)renderErBuilder();const reflectionField=$("#reflection");if(reflectionField)reflectionField.value=reflections[currentLesson]||"";renderQuiz();const savedQuiz=quizScores[currentLesson];if(savedQuiz){const scoreLabel=$("#quizScore");if(scoreLabel)scoreLabel.textContent="Último resultado guardado: "+savedQuiz.score+"/"+savedQuiz.total;}updateProgress();const nextButton=$("#nextLesson"),nextTitle=$("#nextLessonTitle"),nextDescription=$("#nextLessonDescription");if(nextButton)nextButton.textContent=i===7?"Volver al panel principal →":"Siguiente módulo →";if(nextTitle)nextTitle.textContent=i===7?"¡Has completado la ruta!":lessonData[i+1].title;if(nextDescription)nextDescription.textContent=i===7?"Puedes volver al panel para revisar tus avances y repetir las evaluaciones.":lessonData[i+1].intro;persistCourseProgress();$(".lesson-link").forEach((el,j)=>el.classList.toggle("active",j===i));$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
+function openLesson(i){currentLesson=Math.max(0,Math.min(7,i));$("[data-view=\"inicio\"]").classList.remove("active");answers={};submitted=false;$("#homeView").classList.remove("active");$("#lessonView").classList.add("active");$("#crumbCurrent").textContent="Clase "+String(i+1).padStart(2,"0");$("#lessonEyebrow").textContent=lessonData[i].eyebrow;$("#lessonTitle").innerHTML=lessonData[i].title.replace(/(relacional|foráneas|tablas|entidad-relación|Normalización|restricciones|JOIN|integrador)/i,"<em>$1.</em>");$("#lessonIntro").textContent=lessonData[i].intro;$("#lessonTime").textContent=lessonData[i].time;$("#lessonContent").classList.toggle("future-lesson",i>0);if(i===0){$("#lessonContent").innerHTML=firstLessonMarkup}else{$("#lessonContent").innerHTML=buildComingLesson(i)}if(i===3)renderErBuilder();applyGlossaryHints();const reflectionField=$("#reflection");if(reflectionField)reflectionField.value=reflections[currentLesson]||"";renderQuiz();const savedQuiz=quizScores[currentLesson];if(savedQuiz){const scoreLabel=$("#quizScore");if(scoreLabel)scoreLabel.textContent="Último resultado guardado: "+savedQuiz.score+"/"+savedQuiz.total;}updateProgress();const nextButton=$("#nextLesson"),nextTitle=$("#nextLessonTitle"),nextDescription=$("#nextLessonDescription");if(nextButton)nextButton.textContent=i===7?"Volver al panel principal →":"Siguiente módulo →";if(nextTitle)nextTitle.textContent=i===7?"¡Has completado la ruta!":lessonData[i+1].title;if(nextDescription)nextDescription.textContent=i===7?"Puedes volver al panel para revisar tus avances y repetir las evaluaciones.":lessonData[i+1].intro;persistCourseProgress();$(".lesson-link").forEach((el,j)=>el.classList.toggle("active",j===i));$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
 function buildComingLesson(i){const content=[
 ["La identidad de cada registro","Una tabla necesita una forma confiable de distinguir una fila de todas las demás. Para eso usamos una clave primaria (PK). Una clave foránea (FK) permite referenciar una fila de otra tabla y mantener la integridad referencial.","Ejemplo: usuarios.id_usuario es PK. En pedidos, id_usuario es FK que apunta a usuarios.id_usuario.","PK: identifica la fila en su propia tabla. FK: referencia una clave de otra tabla. Una FK puede repetirse; una PK no."],
 ["Las relaciones describen reglas del negocio","Una relación expresa cuántos registros de una entidad pueden asociarse con registros de otra. La cardinalidad debe reflejar las reglas reales del negocio.","1:1 — una persona tiene un perfil. 1:N — un cliente tiene muchos pedidos. N:M — muchos alumnos cursan muchos cursos.","Una relación N:M suele implementarse mediante una tabla puente que contiene las claves foráneas de ambas entidades."],
@@ -582,3 +582,48 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{if(e.target.id==="glossarySearch")renderGlossary();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeGlossary();});
+
+
+/* EffLab · Convierte términos técnicos de las clases en ayudas tocables */
+const glossaryAliases=[
+ ["Primary Key","PK"],["Foreign Key","FK"],["Clave primaria","PK"],["Clave foránea","FK"],
+ ["INNER JOIN","INNER JOIN"],["LEFT JOIN","LEFT JOIN"],["DECIMAL","DECIMAL"],["VARCHAR","VARCHAR"],
+ ["NOT NULL","NOT NULL"],["UNIQUE","UNIQUE"],["DEFAULT","DEFAULT"],["CHECK","CHECK"],
+ ["JOIN","JOIN"],["SQL","SQL"],["NULL","NULL"],["INT","INT"],["DATE","DATE"],
+ ["SELECT","SELECT"],["INSERT","INSERT"],["UPDATE","UPDATE"],["DELETE","DELETE"],["WHERE","WHERE"],
+ ["Cardinalidad","Cardinalidad"],["Normalización","Normalización"],["Redundancia","Redundancia"],
+ ["Entidad","Entidad"],["Atributo","Atributo"],["Integridad referencial","Integridad referencial"],
+ ["1:N","Relación 1:N"],["1:1","Relación 1:1"],["N:M","Relación N:M"],["Índice","Índice"]
+].sort((a,b)=>b[0].length-a[0].length);
+function applyGlossaryHints(){
+ const root=$("#lessonContent");if(!root)return;
+ const pattern=new RegExp("("+glossaryAliases.map(x=>x[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
+  acceptNode(node){
+   const p=node.parentElement;
+   if(!p||!node.nodeValue.trim()||p.closest("button,a,code,pre,textarea,input,select,script,style,.glossary-term,.glossary-entry,.table-scroll"))return NodeFilter.FILTER_REJECT;
+   return pattern.test(node.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+  }
+ });
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(node=>{
+  const value=node.nodeValue,frag=document.createDocumentFragment();let last=0,match;pattern.lastIndex=0;
+  while((match=pattern.exec(value))){
+   if(match.index>last)frag.append(document.createTextNode(value.slice(last,match.index)));
+   const alias=glossaryAliases.find(x=>x[0].toLowerCase()===match[0].toLowerCase());
+   const button=document.createElement("button");button.type="button";button.className="glossary-term";button.dataset.glossaryTerm=alias?alias[1]:match[0];button.textContent=match[0];button.setAttribute("aria-label","Consultar significado de "+match[0]);frag.append(button);last=match.index+match[0].length;
+  }
+  if(last<value.length)frag.append(document.createTextNode(value.slice(last)));
+  if(last)node.parentNode.replaceChild(frag,node);
+ });
+}
+function openGlossaryFor(term){
+ openGlossary();
+ const input=$("#glossarySearch");
+ if(input){input.value=term||"";glossaryCategory="Todos";document.querySelectorAll("[data-glossary-category]").forEach(b=>b.classList.toggle("active",b.dataset.glossaryCategory==="Todos"));renderGlossary();}
+}
+document.addEventListener("click",e=>{
+ const term=e.target.closest("[data-glossary-term]");
+ if(term){openGlossaryFor(term.dataset.glossaryTerm);return;}
+ if(e.target.closest("#homeOpenGlossary,#lessonOpenGlossary"))openGlossaryFor("");
+});
