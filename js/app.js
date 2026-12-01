@@ -238,7 +238,7 @@ async function refreshTestUsers(){
 }
 function renderTestUsers(){
  const list=$("#testUserList");if(!list)return;
- list.innerHTML=testUsers.length?testUsers.map(u=>'<div class="test-user-row"><button type="button" class="test-user-option" data-test-user="'+u.id+'"><span class="test-user-avatar">'+escapeHtml(u.full_name.trim().charAt(0).toUpperCase())+'</span><span class="test-user-name">'+escapeHtml(u.full_name)+'</span><span class="test-user-arrow">Entrar →</span></button><label class="test-user-course-label">Curso asignado<select data-enroll-user="'+u.id+'"><option value="">Sin curso asignado</option><option value="'+COURSE_ID+'" '+(u.course_id===COURSE_ID?"selected":"")+'>'+COURSE_NAME+'</option></select></label></div>').join(""):'<div class="test-user-empty">Todavía no hay usuarios. Agrega el primero para comenzar.</div>';
+ list.innerHTML=testUsers.length?testUsers.map(u=>'<div class="test-user-row"><button type="button" class="test-user-option" data-test-user="'+u.id+'" onclick="window.enterDataLabUser(this.dataset.testUser);return false;"><span class="test-user-avatar">'+escapeHtml(u.full_name.trim().charAt(0).toUpperCase())+'</span><span class="test-user-name">'+escapeHtml(u.full_name)+'</span><span class="test-user-arrow">Entrar →</span></button><label class="test-user-course-label">Curso asignado<select data-enroll-user="'+u.id+'"><option value="">Sin curso asignado</option><option value="'+COURSE_ID+'" '+(u.course_id===COURSE_ID?"selected":"")+'>'+COURSE_NAME+'</option></select></label></div>').join(""):'<div class="test-user-empty">Todavía no hay usuarios. Agrega el primero para comenzar.</div>';
  // Evento directo en cada botón: evita que el acceso dependa de la delegación
  // de eventos del contenedor en navegadores móviles.
  list.querySelectorAll("[data-test-user]").forEach(button=>{
@@ -287,7 +287,24 @@ async function openCourseFor(user){
 window.enterDataLabUser=function(userId){
  const user=testUsers.find(u=>String(u.id)===String(userId));
  if(!user){courseAuthMessage("No se encontró ese usuario. Actualiza la página.");return}
- openCourseFor(user);
+ // Confirmación síncrona del clic y navegación inmediata, sin esperar Supabase.
+ currentUser=user;
+ $("#courseAuth").hidden=true;
+ $("#courseApp").hidden=false;
+ $("#courseUserAvatar").textContent=(user.full_name||"U").trim().charAt(0).toUpperCase();
+ const status=$("#courseSaveStatus");
+ if(status)status.textContent="Curso abierto · cargando progreso…";
+ courseOpening=false;
+ loadTestProgress(user).then(()=>{
+  updateProgress();
+  $("#continueBtn").textContent=completed.size===0?"Comenzar curso →":completed.size===8?"Repasar el curso →":"Continuar clase "+String(currentLesson+1).padStart(2,"0")+" →";
+  if(status)status.textContent="Guardado en la base de datos";
+ }).catch(error=>{
+  console.error("DataLab / carga de progreso:",error);
+  updateProgress();
+  if(status)status.textContent="Curso abierto · progreso no disponible";
+  showToast("El curso está abierto; no se pudo recuperar el progreso.");
+ });
 };
 function closeTestUser(){
  currentUser=null;$("#courseApp").hidden=true;$("#courseAuth").hidden=false;
