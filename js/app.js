@@ -525,3 +525,60 @@ document.addEventListener("click",e=>{
  }
  if(e.target.closest("#erReset")){erTables=[];renderErBuilder();$("#erGeneratedSql").hidden=true;$("#erFeedback").textContent="Modelo reiniciado. Puedes comenzar de nuevo.";}
 });
+
+
+/* EffLab · Diccionario de términos para principiantes */
+const glossaryTerms=[
+["Base de datos","Fundamentos","Conjunto organizado de información que puede consultarse y actualizarse.","Como el registro digital de productos, pedidos y movimientos de una bodega."],
+["Tabla","Fundamentos","Estructura que organiza datos de un mismo tema en filas y columnas.","Una tabla productos puede guardar código, descripción y precio."],
+["Registro o fila","Fundamentos","Cada elemento individual guardado en una tabla.","Una fila de la tabla usuarios representa a una persona."],
+["Columna o campo","Fundamentos","Cada característica que se guarda para todos los registros de una tabla.","nombre, fecha_ingreso y cantidad son ejemplos de columnas."],
+["Entidad","Fundamentos","Objeto, persona, lugar o concepto del que necesitamos guardar información.","Usuario, pedido, producto y tote pueden ser entidades."],
+["Atributo","Fundamentos","Característica que describe una entidad; normalmente se representa como columna.","Un producto puede tener código, descripción y peso."],
+["PK — Primary Key","Claves","Clave primaria: columna o conjunto de columnas que identifica de forma única cada fila. No admite valores duplicados ni NULL.","En usuarios, id_usuario puede ser PK: 1 identifica a Pedro y 2 identifica a María."],
+["FK — Foreign Key","Claves","Clave foránea: columna o conjunto de columnas que referencia una clave única de otra tabla (o de la misma).","pedidos.id_usuario puede apuntar a usuarios.id_usuario para indicar quién hizo el pedido."],
+["UNIQUE","Reglas","Restricción que impide repetir los valores no nulos de una columna o combinación de columnas, según el motor.","Si email tiene UNIQUE, dos usuarios no pueden registrar el mismo correo."],
+["NULL","Reglas","Representa un valor ausente o desconocido. No es lo mismo que cero ni que un texto vacío.","Una fecha_entrega NULL puede indicar que todavía no se conoce la fecha."],
+["NOT NULL","Reglas","Restricción que obliga a que una columna tenga un valor; no permite NULL.","El código de un producto puede definirse NOT NULL."],
+["DEFAULT","Reglas","Valor que la base de datos utiliza cuando una inserción no entrega uno para esa columna.","estado DEFAULT 'Pendiente' asigna ese estado si no se especifica otro."],
+["CHECK","Reglas","Restricción que valida que un valor cumpla una condición lógica.","CHECK (cantidad > 0) impide cantidades iguales o menores que cero."],
+["Integridad referencial","Claves","Regla que mantiene válidas las referencias entre tablas: una FK debe apuntar a una fila existente, salvo que se permita NULL.","Un pedido no debería apuntar a un usuario que no existe."],
+["Cardinalidad","Relaciones","Indica cuántos registros de una entidad pueden relacionarse con registros de otra.","Un cliente puede tener muchos pedidos: relación 1:N."],
+["Relación 1:1","Relaciones","Cada registro de una tabla se asocia como máximo con uno de la otra, y viceversa.","Una persona y su perfil único."],
+["Relación 1:N","Relaciones","Un registro del lado 1 puede relacionarse con muchos del lado N; cada registro del lado N corresponde a uno del lado 1.","Un cliente puede tener muchos pedidos."],
+["Relación N:M","Relaciones","Muchos registros de un lado pueden relacionarse con muchos del otro. Se implementa normalmente con una tabla intermedia.","Un pedido contiene muchos productos y un producto puede aparecer en muchos pedidos."],
+["Tabla intermedia o puente","Relaciones","Tabla que resuelve una relación N:M y guarda las referencias a las entidades relacionadas.","detalle_pedido puede guardar id_pedido, id_producto y cantidad."],
+["Normalización","Fundamentos","Proceso de organizar tablas y dependencias para reducir duplicaciones y anomalías al insertar, actualizar o eliminar.","Separar clientes y pedidos evita repetir el teléfono del cliente en cada pedido."],
+["Redundancia","Fundamentos","Repetición innecesaria del mismo dato en varios lugares, que puede generar inconsistencias.","Guardar el teléfono del cliente en diez pedidos distintos crea redundancia."],
+["INT","Reglas","Tipo de dato para números enteros, sin parte decimal.","cantidad = 12."],
+["VARCHAR","Reglas","Tipo de dato para texto de longitud variable, con un límite definido.","nombre VARCHAR(80)."],
+["DECIMAL","Reglas","Tipo numérico de precisión fija, útil para importes y valores que requieren decimales exactos.","precio DECIMAL(10,2)."],
+["DATE","Reglas","Tipo de dato para almacenar una fecha, sin hora.","fecha_pedido = 2026-12-01."],
+["SQL","SQL","Lenguaje utilizado para definir, consultar y modificar datos en bases de datos relacionales.","SELECT * FROM productos; consulta los registros de productos."],
+["SELECT","SQL","Instrucción SQL que recupera datos de una o más tablas.","SELECT nombre FROM usuarios; devuelve la columna nombre."],
+["INSERT","SQL","Instrucción SQL que agrega nuevos registros a una tabla.","INSERT INTO usuarios (nombre) VALUES ('Pedro');"],
+["UPDATE","SQL","Instrucción SQL que modifica registros existentes. Normalmente debe usarse con WHERE para limitar las filas.","UPDATE productos SET precio=1200 WHERE id=5;"],
+["DELETE","SQL","Instrucción SQL que elimina registros. Sin WHERE puede afectar todas las filas de la tabla.","DELETE FROM usuarios WHERE id_usuario=5;"],
+["WHERE","SQL","Cláusula que filtra las filas según una condición.","WHERE estado = 'Pendiente'."],
+["JOIN","SQL","Operación que combina filas de tablas relacionadas usando una condición de unión.","Unir pedidos con usuarios para mostrar el nombre del cliente."],
+["INNER JOIN","SQL","Devuelve las filas que tienen coincidencia en ambas tablas.","Muestra solo usuarios que tienen pedidos coincidentes."],
+["LEFT JOIN","SQL","Devuelve todas las filas de la tabla izquierda y las coincidencias de la derecha; si no hay coincidencia, las columnas derechas quedan NULL.","Permite mostrar también usuarios que todavía no tienen pedidos."],
+["Índice","SQL","Estructura que puede acelerar búsquedas y ordenamientos, a cambio de espacio y costo adicional al modificar datos.","Un índice sobre codigo_producto puede acelerar búsquedas por código."]
+];
+let glossaryCategory="Todos";
+function renderGlossary(){
+ const box=$("#glossaryResults"),search=$("#glossarySearch");if(!box)return;
+ const query=(search?.value||"").trim().toLocaleLowerCase("es");
+ const terms=glossaryTerms.filter(t=>(glossaryCategory==="Todos"||t[1]===glossaryCategory)&&(!query||t.join(" ").toLocaleLowerCase("es").includes(query)));
+ box.innerHTML=terms.length?terms.map(t=>'<article class="glossary-entry"><div class="glossary-entry-head"><h3>'+escapeHtml(t[0])+'</h3><span class="glossary-category">'+escapeHtml(t[1])+'</span></div><p>'+escapeHtml(t[2])+'</p><div class="glossary-example"><strong>Ejemplo:</strong> '+escapeHtml(t[3])+'</div></article>').join(""):'<div class="glossary-empty">No encontramos ese término. Prueba con otra palabra o sigla.</div>';
+}
+function openGlossary(){const modal=$("#glossaryModal");if(!modal)return;modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.classList.add("glossary-open");renderGlossary();setTimeout(()=>$("#glossarySearch")?.focus(),50);}
+function closeGlossary(){const modal=$("#glossaryModal");if(!modal)return;modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.classList.remove("glossary-open");}
+document.addEventListener("click",e=>{
+ if(e.target.closest("#openGlossary"))openGlossary();
+ if(e.target.closest("[data-glossary-close]"))closeGlossary();
+ const category=e.target.closest("[data-glossary-category]");
+ if(category){glossaryCategory=category.dataset.glossaryCategory;document.querySelectorAll("[data-glossary-category]").forEach(b=>b.classList.toggle("active",b===category));renderGlossary();}
+});
+document.addEventListener("input",e=>{if(e.target.id==="glossarySearch")renderGlossary();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeGlossary();});
