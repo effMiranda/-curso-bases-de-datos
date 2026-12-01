@@ -1,0 +1,2 @@
+[functions.delete-test-user]
+verify_jwt = false
