@@ -639,3 +639,16 @@ body.glossary-open{overflow:hidden}
 .glossary-term:hover{background:var(--accent-soft);border-radius:3px}
 .lesson-meta{flex-wrap:wrap}
 @media(max-width:760px){.beginner-start{grid-template-columns:auto minmax(0,1fr);gap:11px;padding:14px}.beginner-glossary-btn{grid-column:1/-1;width:100%}.beginner-start-copy h2{font-size:15px}.beginner-start-copy p{font-size:12px}.lesson-glossary-btn{white-space:normal}}
+
+
+/* EffLab · popup de definiciones en contexto */
+.glossary-tooltip{position:fixed;z-index:1300;display:none;padding:14px 15px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink);box-shadow:0 16px 48px #0004;max-height:min(65vh,420px);overflow:auto}
+.glossary-tooltip.visible{display:block;animation:glossaryTipIn .14s ease-out}
+.glossary-tooltip-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
+.glossary-tooltip-category{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.glossary-tooltip-close{width:28px;height:28px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);font-size:18px;line-height:1}
+.glossary-tooltip h3{margin:0 0 7px;font-size:16px;line-height:1.35}
+.glossary-tooltip p{margin:0;color:var(--muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.glossary-tooltip-example{margin-top:10px;padding:9px 10px;border-radius:8px;background:var(--surface-2);font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.glossary-tooltip-example b{color:var(--accent)}
+@keyframes glossaryTipIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
