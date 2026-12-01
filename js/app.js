@@ -191,8 +191,15 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("click",e=>{const home=e.target.closest("[data-home], [data-view=\"inicio\"]");if(home){e.preventDefault();showHome();return}const l=e.target.closest("[data-lesson]");if(l){openLesson(Number(l.dataset.lesson));return}const c=e.target.closest("[data-open-lesson]");if(c)openLesson(Number(c.dataset.openLesson))});
 $("#continueBtn").addEventListener("click",()=>openLesson(currentLesson));
 $("#menuToggle").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
-$("#themeToggle").addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("datalab-theme",document.body.classList.contains("dark")?"dark":"light")});
-if(localStorage.getItem("datalab-theme")==="dark")document.body.classList.add("dark");
+function setDataLabTheme(dark){
+ document.body.classList.toggle("dark",dark);localStorage.setItem("datalab-theme",dark?"dark":"light");
+ const label=dark?"Modo claro":"Modo oscuro",t=$("#authThemeToggle");
+ if(t){t.querySelector("span").textContent=label;t.setAttribute("aria-label","Cambiar a "+label);}
+ const c=$("#themeToggle");if(c)c.innerHTML="<span>◐</span> "+(dark?"Cambiar a modo claro":"Cambiar apariencia")+" <kbd>☼</kbd>";
+}
+$("#themeToggle").addEventListener("click",()=>setDataLabTheme(!document.body.classList.contains("dark")));
+$("#authThemeToggle").addEventListener("click",()=>setDataLabTheme(!document.body.classList.contains("dark")));
+setDataLabTheme(localStorage.getItem("datalab-theme")==="dark");
 document.addEventListener("click",e=>{if(e.target.closest("#completeLesson")){completed.add(currentLesson);saveProgress();$("#completionNote")?.replaceChildren(document.createTextNode("¡Clase completada! Tu avance quedó guardado."));showToast("Clase marcada como completada.");}});
 $("#nextLesson").addEventListener("click",()=>currentLesson===7?showHome():openLesson(currentLesson+1));
 updateProgress();
@@ -238,7 +245,7 @@ async function refreshTestUsers(){
 }
 function renderTestUsers(){
  const list=$("#testUserList");if(!list)return;
- list.innerHTML=testUsers.length?testUsers.map(u=>'<div class="test-user-row"><button type="button" class="test-user-option" data-test-user="'+u.id+'" onclick="window.dataLabEnterClick(this.dataset.testUser);return false;"><span class="test-user-avatar">'+escapeHtml((u.full_name||"U").trim().charAt(0).toUpperCase())+'</span><span class="test-user-name">'+escapeHtml(u.full_name||"Usuario")+'</span><span class="test-user-arrow">Entrar →</span></button><label class="test-user-course-label">Curso asignado<select data-enroll-user="'+u.id+'"><option value="">Sin curso asignado</option><option value="'+COURSE_ID+'" '+(u.course_id===COURSE_ID?"selected":"")+'>'+COURSE_NAME+'</option></select></label></div>').join(""):'<div class="test-user-empty">Todavía no hay usuarios. Agrega el primero para comenzar.</div>';
+ list.innerHTML=testUsers.length?testUsers.map(u=>'<div class="test-user-row"><div class="test-user-actions"><button type="button" class="test-user-option" data-test-user="'+u.id+'" onclick="window.dataLabEnterClick(this.dataset.testUser);return false;"><span class="test-user-avatar">'+escapeHtml((u.full_name||"U").trim().charAt(0).toUpperCase())+'</span><span class="test-user-name">'+escapeHtml(u.full_name||"Usuario")+'</span><span class="test-user-arrow">Entrar →</span></button><button type="button" class="test-user-delete" data-delete-user="'+u.id+'">Eliminar</button></div><label class="test-user-course-label">Curso asignado<select data-enroll-user="'+u.id+'"><option value="">Sin curso asignado</option><option value="'+COURSE_ID+'" '+(u.course_id===COURSE_ID?"selected":"")+'">'+COURSE_NAME+'</option></select></label></div>').join(""):'<div class="test-user-empty">Todavía no hay usuarios. Agrega el primero para comenzar.</div>';
 }
 async function loadTestProgress(user){
  const {data,error}=await supabaseClient.from("course_test_progress").select("*").eq("user_id",user.id).maybeSingle();
@@ -306,6 +313,20 @@ window.dataLabEnterClick=function(userId){
   showToast("Entraste al curso, pero no se pudo recuperar el progreso.");
  });
 };
+$("#testUserList").addEventListener("click",async e=>{
+ const btn=e.target.closest("[data-delete-user]");if(!btn)return;
+ const id=btn.dataset.deleteUser,user=testUsers.find(u=>String(u.id)===String(id));if(!user)return;
+ const pin=prompt("Ingresa la clave para eliminar a "+user.full_name+":");if(pin===null)return;
+ if(pin!=="860803"){courseAuthMessage("Clave incorrecta. No se eliminó ningún usuario.");return;}
+ if(!confirm("¿Eliminar definitivamente a "+user.full_name+" y también su matrícula y progreso?"))return;
+ btn.disabled=true;courseAuthMessage("Eliminando usuario y sus datos…",true);
+ try{
+  const p=await supabaseClient.from("course_test_progress").delete().eq("user_id",id);if(p.error)throw p.error;
+  const en=await supabaseClient.from("course_test_enrollments").delete().eq("user_id",id);if(en.error)throw en.error;
+  const u=await supabaseClient.from("course_test_users").delete().eq("id",id);if(u.error)throw u.error;
+  await refreshTestUsers();courseAuthMessage("Usuario eliminado correctamente.",true);
+ }catch(err){console.error("DataLab / eliminación:",err);courseAuthMessage("No se pudo eliminar: "+(err.message||String(err)));btn.disabled=false;}
+});
 $("#testUserList").addEventListener("change",async e=>{
  const select=e.target.closest("[data-enroll-user]");if(!select)return;
  if(!supabaseClient){courseAuthMessage("Supabase todavía no está conectado.");return}
