@@ -20,5 +20,6 @@ body.dark .empty-state,body.dark .record-item,body.dark .records-list{color:var(
 body.dark .note-panel a{color:#b9adff}
 body.dark footer{color:var(--muted)}
 body.dark .global-theme-toggle{background:#1a2940;color:#edf2fb;border-color:#40516c}
-.global-theme-toggle{position:fixed;right:20px;bottom:20px;z-index:9999;display:flex;align-items:center;gap:8px;border:1px solid #dce2ec;border-radius:999px;padding:11px 15px;background:#fff;color:#18243a;box-shadow:0 8px 28px #07132630;font:800 12px Manrope,sans-serif;cursor:pointer}
-@media(max-width:520px){.global-theme-toggle{right:12px;bottom:12px;padding:10px 13px}}
+
+.lab-top-actions{display:flex;align-items:center;gap:14px}.lab-theme-toggle{border:1px solid #53617d;border-radius:9px;background:#1b2943;color:#edf2fb;padding:8px 11px;font:700 11px Manrope,sans-serif;cursor:pointer;white-space:nowrap}
+@media(max-width:560px){.lab-top{height:auto;min-height:68px;flex-wrap:wrap;padding:12px 16px}.lab-top-actions{margin-left:auto}.lab-theme-toggle{padding:7px 9px}}
