@@ -478,3 +478,15 @@ body.dark .test-user-option{background:var(--surface)}
 .relationship-case p{margin:10px 0 0;color:var(--muted,#78839a);font-size:12px;line-height:1.55}
 
 .course-card:focus-visible{outline:3px solid var(--accent,#6658e8);outline-offset:3px}
+
+.user-picker-card{position:relative}
+.auth-theme-toggle{position:absolute;top:20px;right:20px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);padding:8px 11px;font:700 11px Manrope,sans-serif}
+.auth-theme-toggle span{margin-left:4px}
+.test-user-actions{display:flex;align-items:center;gap:7px}
+.test-user-actions .test-user-option{flex:1;min-width:0}
+.test-user-delete{flex:0 0 auto;border:1px solid #dca4a8;border-radius:8px;background:transparent;color:#b34e58;padding:9px 10px;font:700 10px Manrope,sans-serif}
+.test-user-delete:hover{background:#fff0f1;border-color:#c96b73}
+body.dark .test-user-delete{border-color:#75434b;color:#ffadb5}
+body.dark .test-user-delete:hover{background:#40242c}
+body.dark .auth-theme-toggle{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+@media(max-width:420px){.test-user-actions{align-items:stretch}.test-user-delete{padding:8px}.auth-theme-toggle{top:14px;right:14px}}
