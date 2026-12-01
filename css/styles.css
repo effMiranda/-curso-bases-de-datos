@@ -490,3 +490,58 @@ body.dark .test-user-delete{border-color:#75434b;color:#ffadb5}
 body.dark .test-user-delete:hover{background:#40242c}
 body.dark .auth-theme-toggle{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
 @media(max-width:420px){.test-user-actions{align-items:stretch}.test-user-delete{padding:8px}.auth-theme-toggle{top:14px;right:14px}}
+
+/* DataLab · Dark mode Pro */
+body.dark{--bg:#090f1c;--surface:#111b2d;--surface-2:#19263b;--ink:#edf2fb;--muted:#a6b3c8;--line:#2a3a53;--accent:#9b8cff;--accent-2:#b3a8ff;--navy:#080e19;--green:#43c6a0;--shadow:0 14px 38px rgba(0,0,0,.28);color-scheme:dark;background:var(--bg);color:var(--ink)}
+body.dark .main-area,body.dark .view,body.dark .lesson-content{background:var(--bg);color:var(--ink)}
+body.dark .topbar{background:rgba(12,20,34,.96);border-color:var(--line);color:var(--muted)}
+body.dark .breadcrumb,body.dark .breadcrumb b{color:#cbd5e5}
+body.dark .sidebar{background:#0b1424;border-right:1px solid #263650}
+body.dark .nav-link.active,body.dark .lesson-link.active,body.dark .lesson-link:hover{background:#202d46;color:#fff}
+body.dark .mentor-card{background:#17243a;border-color:#30415d}
+body.dark .stat-card,body.dark .course-card,body.dark .content-block,body.dark .aside-card,body.dark .table-demo,body.dark .mini-lab,body.dark .pkfk-lab,body.dark .sql-practice,body.dark .er-builder,body.dark .norm-case,body.dark .relationship-case,body.dark .capstone-rubric{background:var(--surface);border-color:var(--line);color:var(--ink);box-shadow:var(--shadow)}
+body.dark .course-card:hover{border-color:#776bd1}
+body.dark .course-card h3,body.dark .content-block h2,body.dark .stat-card>strong,body.dark .section-heading h2,body.dark .note-card b,body.dark .next-card>b{color:var(--ink)}
+body.dark .stat-top,body.dark .stat-card>small,body.dark .stat-foot,body.dark .module-tag,body.dark .card-bottom,body.dark .page-footer,body.dark .content-block>p,body.dark .content-block p,body.dark .definition-grid small,body.dark .quiz-feedback,body.dark .note-card p,body.dark .next-card p,body.dark .aside-card>a,body.dark .lesson-end>span,body.dark .section-meta,body.dark .reflection-hint,body.dark .relationship-case p{color:var(--muted)}
+body.dark .definition-grid>div,body.dark .challenge,body.dark .table-title,body.dark .relationship-visual,body.dark .sql-filter-result,body.dark .capstone-steps,body.dark .capstone-map>div{background:#19263b;color:var(--ink);border-color:var(--line)}
+body.dark table,body.dark th,body.dark td{background:transparent;color:#e1e9f5;border-color:var(--line)}
+body.dark th{background:#1a2940;color:#c6d2e4}
+body.dark .table-title{background:#1b2a42;color:#edf2fb}
+body.dark .insight{background:#202b4a;border-color:#39476d}
+body.dark .insight p{color:#e0e8f5}
+body.dark .challenge textarea,body.dark input,body.dark select,body.dark textarea,body.dark .er-controls input,body.dark .er-controls select,body.dark .sql-filter-controls select,body.dark .constraints-form input{background:#0d1728!important;color:#edf2fb!important;border-color:#3a4b66!important}
+body.dark input::placeholder,body.dark textarea::placeholder{color:#8191aa}
+body.dark select option{background:#111b2d;color:#edf2fb}
+body.dark .quiz-option,body.dark .norm-options button,body.dark .relationship-case button,body.dark .secondary-btn,body.dark .er-reset,body.dark .sql-filter-controls select,body.dark .constraints-form button.subtle{background:#1a2940;color:#e4ebf6;border-color:#3a4b66}
+body.dark .quiz-option:hover,body.dark .norm-options button:hover,body.dark .relationship-case button:hover{background:#263653;border-color:#897cf0}
+body.dark .quiz-option.correct{background:#153b34;color:#a9f0d5;border-color:#267c65}
+body.dark .quiz-option.incorrect{background:#41252d;color:#ffc0c7;border-color:#98505c}
+body.dark .table-scroll,body.dark .sql-practice-result,body.dark .er-canvas,body.dark .pkfk-table,body.dark .demo-orders span,body.dark .demo-user{background:#101b2d;border-color:var(--line);color:var(--ink)}
+body.dark .pkfk-table header,body.dark .er-entity header{background:#25375a;color:#edf2fb}
+body.dark .pkfk-rows>div,body.dark .er-column{border-color:var(--line);color:#e1e9f5}
+body.dark .pkfk-feedback,body.dark .norm-feedback{background:#1d3150;color:#e4ecf8}
+body.dark .auth-theme-toggle{background:#1a2940;color:#edf2fb;border-color:#3a4b66}
+body.dark .course-auth{background:#090f1c}
+body.dark .course-auth-card{background:#111b2d;border-color:#2a3a53;color:#edf2fb;box-shadow:0 20px 60px #0007}
+body.dark .course-auth-card p,body.dark .auth-intro,body.dark .auth-footnote{color:#a6b3c8}
+body.dark .test-user-row{background:#111b2d;border-color:#2a3a53}
+body.dark .test-user-option{color:#edf2fb}
+body.dark .test-user-course-label{color:#a6b3c8}
+body.dark .test-user-course-label select{background:#0d1728;color:#edf2fb;border-color:#3a4b66}
+body.dark .test-user-empty{color:#a6b3c8;border-color:#40516c}
+body.dark .add-test-user-form{border-color:#2a3a53}
+body.dark .add-test-user-form>label{color:#edf2fb}
+body.dark .toast{background:#e8edfa;color:#111b2d}
+body.dark .progress-track{background:#293952}
+body.dark .card-bottom button{background:#2a2b50;color:#c5bdff}
+body.dark .next-card{background:#202b4a;border-color:#39476d}
+body.dark .next-card .aside-overline{color:#b6aaff}
+body.dark .rel-table{background:#111b2d;border-color:#3a4b66}
+body.dark .rel-table>b{background:#29335a;color:#d3ccff}
+body.dark .rel-table>span{background:#111b2d;color:#d8e1ef;border-color:#2a3a53}
+body.dark .rel-blue>b{background:#193a55;color:#a8d8ff}
+body.dark .sql-practice-result th,body.dark .sql-practice-result td{color:#e4ebf6;border-color:var(--line)}
+body.dark .capstone-map small,body.dark .capstone-rubric p{color:#a6b3c8}
+body.dark .test-user-delete{background:#321f2a;color:#ffb5bd;border-color:#74404b}
+body.dark .test-user-delete:hover{background:#482832}
+body.dark :focus-visible{outline-color:#aa9eff}
