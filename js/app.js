@@ -602,7 +602,7 @@ function applyGlossaryHints(){
   acceptNode(node){
    const p=node.parentElement;
    if(!p||!node.nodeValue.trim()||p.closest("button,a,code,pre,textarea,input,select,script,style,.glossary-term,.glossary-entry,.table-scroll"))return NodeFilter.FILTER_REJECT;
-   return pattern.test(node.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+   pattern.lastIndex=0;const hasTerm=pattern.test(node.nodeValue);pattern.lastIndex=0;return hasTerm?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
   }
  });
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
