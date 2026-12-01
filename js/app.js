@@ -602,36 +602,40 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeGlossary();});
 
 
 /* EffLab · Convierte términos técnicos de las clases en ayudas tocables */
+// Los términos se construyen desde el diccionario: cada entrada disponible puede activarse en las clases.
 const glossaryAliases=[
- ["Primary Key","PK"],["Foreign Key","FK"],["Clave primaria","PK"],["Clave foránea","FK"],
- ["INNER JOIN","INNER JOIN"],["LEFT JOIN","LEFT JOIN"],["DECIMAL","DECIMAL"],["VARCHAR","VARCHAR"],
- ["NOT NULL","NOT NULL"],["UNIQUE","UNIQUE"],["DEFAULT","DEFAULT"],["CHECK","CHECK"],
- ["JOIN","JOIN"],["SQL","SQL"],["NULL","NULL"],["INT","INT"],["DATE","DATE"],
- ["SELECT","SELECT"],["INSERT","INSERT"],["UPDATE","UPDATE"],["DELETE","DELETE"],["WHERE","WHERE"],
- ["Cardinalidad","Cardinalidad"],["Normalización","Normalización"],["Redundancia","Redundancia"],
- ["Entidad","Entidad"],["Atributo","Atributo"],["Integridad referencial","Integridad referencial"],
- ["1:N","Relación 1:N"],["1:1","Relación 1:1"],["N:M","Relación N:M"],["Índice","Índice"],["Esquema","Esquema o schema"],["schema","Esquema o schema"],["DBMS","DBMS / SGBD"],["SGBD","DBMS / SGBD"],["query","Consulta o query"],["CRUD","CRUD"],["Clave compuesta","Clave compuesta"],["IDENTITY","AUTO INCREMENT / IDENTITY"],["AUTO INCREMENT","AUTO INCREMENT / IDENTITY"],["Transacción","Transacción"],["COMMIT","COMMIT"],["ROLLBACK","ROLLBACK"],["CASCADE","ON DELETE CASCADE"],["GROUP BY","GROUP BY"],["ORDER BY","ORDER BY"],["COUNT","COUNT"],["SUM","SUM"],["AS","AS — Alias"]
+ ...glossaryTerms.map(t=>[t[0],t[0]]),
+ ["Primary Key","PK"],["Foreign Key","FK"],["Clave primaria","PK — Primary Key"],["Clave foránea","FK — Foreign Key"],
+ ["PK","PK — Primary Key"],["FK","FK — Foreign Key"],["SGBD","DBMS / SGBD"],
+ ["schema","Esquema o schema"],["query","Consulta o query"],["AUTO INCREMENT","AUTO INCREMENT / IDENTITY"],
+ ["1:N","Relación 1:N"],["1:1","Relación 1:1"],["N:M","Relación N:M"]
 ].sort((a,b)=>b[0].length-a[0].length);
 function applyGlossaryHints(){
- const root=$("#lessonContent");if(!root)return;
- const pattern=new RegExp("("+glossaryAliases.map(x=>x[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");
- const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
-  acceptNode(node){
-   const p=node.parentElement;
-   if(!p||!node.nodeValue.trim()||p.closest("button,a,code,pre,textarea,input,select,script,style,.glossary-term,.glossary-entry,.table-scroll"))return NodeFilter.FILTER_REJECT;
-   pattern.lastIndex=0;const hasTerm=pattern.test(node.nodeValue);pattern.lastIndex=0;return hasTerm?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
-  }
- });
- const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- nodes.forEach(node=>{
-  const value=node.nodeValue,frag=document.createDocumentFragment();let last=0,match;pattern.lastIndex=0;
-  while((match=pattern.exec(value))){
-   if(match.index>last)frag.append(document.createTextNode(value.slice(last,match.index)));
-   const alias=glossaryAliases.find(x=>x[0].toLowerCase()===match[0].toLowerCase());
-   const button=document.createElement("button");button.type="button";button.className="glossary-term";button.dataset.glossaryTerm=alias?alias[1]:match[0];button.textContent=match[0];button.setAttribute("aria-label","Consultar significado de "+match[0]);frag.append(button);last=match.index+match[0].length;
-  }
-  if(last<value.length)frag.append(document.createTextNode(value.slice(last)));
-  if(last)node.parentNode.replaceChild(frag,node);
+ const roots=[$("#lessonContent"),$("#lessonIntro"),$("#lessonTitle")].filter(Boolean);
+ const pattern=new RegExp("("+glossaryAliases.map(x=>x[0].replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\$&")).join("|")+")","gi");
+ roots.forEach(root=>{
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
+   acceptNode(node){
+    const p=node.parentElement;
+    if(!p||!node.nodeValue.trim()||p.closest("button,a,code,pre,textarea,input,select,script,style,.glossary-term,.glossary-entry,.table-scroll"))return NodeFilter.FILTER_REJECT;
+    pattern.lastIndex=0;const hasTerm=pattern.test(node.nodeValue);pattern.lastIndex=0;
+    return hasTerm?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+   }
+  });
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(node=>{
+   const value=node.nodeValue,frag=document.createDocumentFragment();let last=0,match;pattern.lastIndex=0;
+   while((match=pattern.exec(value))){
+    if(match.index>last)frag.append(document.createTextNode(value.slice(last,match.index)));
+    const alias=glossaryAliases.find(x=>x[0].toLocaleLowerCase("es")===match[0].toLocaleLowerCase("es"));
+    const button=document.createElement("button");button.type="button";button.className="glossary-term";
+    button.dataset.glossaryTerm=alias?alias[1]:match[0];button.textContent=match[0];
+    button.title="Ver definición de "+match[0];button.setAttribute("aria-label","Ver definición de "+match[0]);
+    frag.append(button);last=match.index+match[0].length;
+   }
+   if(last<value.length)frag.append(document.createTextNode(value.slice(last)));
+   if(last)node.parentNode.replaceChild(frag,node);
+  });
  });
 }
 function openGlossaryFor(term){
