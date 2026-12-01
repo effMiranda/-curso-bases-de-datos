@@ -601,23 +601,51 @@ document.addEventListener("input",e=>{if(e.target.id==="glossarySearch")renderGl
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeGlossary();});
 
 
-/* EffLab · Convierte términos técnicos de las clases en ayudas tocables */
-// Los términos se construyen desde el diccionario: cada entrada disponible puede activarse en las clases.
+/* EffLab · ayudas contextuales del diccionario */
 const glossaryAliases=[
  ...glossaryTerms.map(t=>[t[0],t[0]]),
- ["Primary Key","PK"],["Foreign Key","FK"],["Clave primaria","PK — Primary Key"],["Clave foránea","FK — Foreign Key"],
+ ["Primary Key","PK — Primary Key"],["Foreign Key","FK — Foreign Key"],
+ ["Clave primaria","PK — Primary Key"],["Clave foránea","FK — Foreign Key"],
  ["PK","PK — Primary Key"],["FK","FK — Foreign Key"],["SGBD","DBMS / SGBD"],
  ["schema","Esquema o schema"],["query","Consulta o query"],["AUTO INCREMENT","AUTO INCREMENT / IDENTITY"],
  ["1:N","Relación 1:N"],["1:1","Relación 1:1"],["N:M","Relación N:M"]
 ].sort((a,b)=>b[0].length-a[0].length);
+function closeGlossaryTooltip(){
+ const tip=$("#glossaryTooltip");if(!tip)return;
+ tip.classList.remove("visible");tip.setAttribute("aria-hidden","true");
+}
+function showGlossaryTooltip(button){
+ const key=String(button.dataset.glossaryTerm||"").toLocaleLowerCase("es");
+ const entry=glossaryTerms.find(t=>t[0].toLocaleLowerCase("es")===key)
+  ||glossaryTerms.find(t=>t[0].toLocaleLowerCase("es").includes(key)||key.includes(t[0].toLocaleLowerCase("es")));
+ if(!entry)return;
+ let tip=$("#glossaryTooltip");
+ if(!tip){
+  tip=document.createElement("aside");tip.id="glossaryTooltip";tip.className="glossary-tooltip";
+  tip.setAttribute("role","tooltip");tip.setAttribute("aria-hidden","true");
+  tip.innerHTML='<div class="glossary-tooltip-head"><span class="glossary-tooltip-category"></span><button type="button" class="glossary-tooltip-close" aria-label="Cerrar explicación">×</button></div><h3></h3><p class="glossary-tooltip-definition"></p><div class="glossary-tooltip-example"><b>Ejemplo:</b> <span></span></div>';
+  document.body.append(tip);tip.querySelector(".glossary-tooltip-close").addEventListener("click",closeGlossaryTooltip);
+ }
+ tip.querySelector(".glossary-tooltip-category").textContent=entry[1];
+ tip.querySelector("h3").textContent=entry[0];
+ tip.querySelector(".glossary-tooltip-definition").textContent=entry[2];
+ tip.querySelector(".glossary-tooltip-example span").textContent=entry[3];
+ tip.classList.add("visible");tip.setAttribute("aria-hidden","false");
+ const rect=button.getBoundingClientRect(),w=Math.min(340,window.innerWidth-24);
+ tip.style.width=w+"px";const height=tip.offsetHeight;
+ const left=Math.max(12,Math.min(window.innerWidth-w-12,rect.left+rect.width/2-w/2));
+ let top=rect.bottom+10;if(top+height>window.innerHeight-12&&rect.top-height-10>12)top=rect.top-height-10;
+ tip.style.left=left+"px";tip.style.top=Math.max(12,Math.min(top,window.innerHeight-height-12))+"px";
+}
 function applyGlossaryHints(){
  const roots=[$("#lessonContent"),$("#lessonIntro"),$("#lessonTitle")].filter(Boolean);
- const pattern=new RegExp("("+glossaryAliases.map(x=>x[0].replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\$&")).join("|")+")","gi");
+ const escaped=glossaryAliases.map(x=>x[0].split("").map(ch=>".*+?^${}()|[]\\".includes(ch)?"\\"+ch:ch).join(""));
+ const pattern=new RegExp("(?<![\\p{L}\\p{N}_])("+escaped.join("|")+")(?![\\p{L}\\p{N}_])","giu");
  roots.forEach(root=>{
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
    acceptNode(node){
     const p=node.parentElement;
-    if(!p||!node.nodeValue.trim()||p.closest("button,a,code,pre,textarea,input,select,script,style,.glossary-term,.glossary-entry,.table-scroll"))return NodeFilter.FILTER_REJECT;
+    if(!p||!node.nodeValue.trim()||p.closest("button,a,code,pre,textarea,input,select,script,style,.glossary-term,.glossary-entry,.glossary-tooltip"))return NodeFilter.FILTER_REJECT;
     pattern.lastIndex=0;const hasTerm=pattern.test(node.nodeValue);pattern.lastIndex=0;
     return hasTerm?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
    }
@@ -630,7 +658,7 @@ function applyGlossaryHints(){
     const alias=glossaryAliases.find(x=>x[0].toLocaleLowerCase("es")===match[0].toLocaleLowerCase("es"));
     const button=document.createElement("button");button.type="button";button.className="glossary-term";
     button.dataset.glossaryTerm=alias?alias[1]:match[0];button.textContent=match[0];
-    button.title="Ver definición de "+match[0];button.setAttribute("aria-label","Ver definición de "+match[0]);
+    button.title="Ver explicación de "+match[0];button.setAttribute("aria-label","Ver explicación de "+match[0]);
     frag.append(button);last=match.index+match[0].length;
    }
    if(last<value.length)frag.append(document.createTextNode(value.slice(last)));
@@ -638,13 +666,13 @@ function applyGlossaryHints(){
   });
  });
 }
-function openGlossaryFor(term){
- openGlossary();
- const input=$("#glossarySearch");
- if(input){input.value=term||"";glossaryCategory="Todos";document.querySelectorAll("[data-glossary-category]").forEach(b=>b.classList.toggle("active",b.dataset.glossaryCategory==="Todos"));renderGlossary();}
-}
 document.addEventListener("click",e=>{
  const term=e.target.closest("[data-glossary-term]");
- if(term){openGlossaryFor(term.dataset.glossaryTerm);return;}
+ if(term){e.preventDefault();e.stopPropagation();showGlossaryTooltip(term);return;}
+ if(!e.target.closest("#glossaryTooltip"))closeGlossaryTooltip();
  if(e.target.closest("#homeOpenGlossary,#lessonOpenGlossary"))openGlossaryFor("");
 });
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeGlossaryTooltip();});
+window.addEventListener("resize",closeGlossaryTooltip);
+window.addEventListener("scroll",closeGlossaryTooltip,true);
+
