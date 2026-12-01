@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1020">
   <meta name="description" content="Curso interactivo de diseño y arquitectura de bases de datos. Aprende modelado relacional, claves, relaciones y SQL.">
-  <title>DataLab — Bases de datos desde cero</title>
+  <title>EffLab — Bases de datos desde cero</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261201-06">
+  <link rel="stylesheet" href="css/styles.css?v=20261201-07">
 </head>
 <body>
   <section class="course-auth" id="courseAuth" aria-labelledby="authTitle">
     <div class="course-auth-card user-picker-card">
       <button type="button" class="auth-theme-toggle" id="authThemeToggle">◐ <span>Modo oscuro</span></button>
-      <a class="auth-brand" href="laboratorio.html">DataLab <span>ACADEMIA DE DATOS</span></a>
+      <a class="auth-brand" href="laboratorio.html">EffLab <span>ACADEMIA DE DATOS</span></a>
       <div class="auth-eyebrow">ENTORNO DE PRUEBAS</div>
       <h1 id="authTitle">¿Quién va a<br><em>aprender hoy?</em></h1>
       <p class="auth-intro">Administra los usuarios de prueba, asígnales un curso y selecciona a quién quieres dar acceso.</p>
@@ -34,9 +34,10 @@
       <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Cerrar menú">✕</button>
       <a class="brand" href="#inicio" data-home aria-label="DataLab inicio">
         <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8.5C5 6.6 9.9 5 16 5s11 1.6 11 3.5S22.1 12 16 12 5 10.4 5 8.5Z"/><path d="M5 8.5v7C5 17.4 9.9 19 16 19s11-1.6 11-3.5v-7M5 15.5v8C5 25.4 9.9 27 16 27s11-1.6 11-3.5v-8"/></svg></span>
-        <span><strong>DataLab</strong><small>ACADEMIA DE DATOS</small></span>
+        <span><strong>EffLab</strong><small>ACADEMIA DE DATOS</small></span>
       </a>
       <div class="sidebar-label">TU APRENDIZAJE</div>
+      <button class="nav-link glossary-nav-link" type="button" id="openGlossary"><span class="nav-icon">⌕</span> Diccionario de términos</button>
       <button class="nav-link active" data-view="inicio"><span class="nav-icon">⌂</span> Panel principal</button>
       <a class="nav-link" href="laboratorio.html" style="display:block;text-decoration:none"><span class="nav-icon">▤</span> Laboratorio de datos ↗</a>
       <div class="sidebar-label course-label">PROGRAMA · FUNDAMENTOS</div>
@@ -101,7 +102,7 @@
           <article class="course-card" data-open-lesson="6" role="button" tabindex="0"><div class="card-top"><span class="module-tag">MÓDULO 07</span><span class="card-arrow">↗</span></div><div class="course-symbol blue">⟷</div><h3>Consultas y JOIN</h3><p>Recupera información combinando tablas relacionadas.</p><div class="card-bottom"><span>20 min · Consultas</span><button aria-label="Abrir clase">→</button></div></article>
           <article class="course-card" data-open-lesson="7" role="button" tabindex="0"><div class="card-top"><span class="module-tag">MÓDULO 08</span><span class="card-arrow">↗</span></div><div class="course-symbol purple">✳</div><h3>Proyecto integrador</h3><p>Diseña desde cero una base de datos para un caso real.</p><div class="card-bottom"><span>30 min · Proyecto</span><button aria-label="Abrir clase">→</button></div></article>
         </div>
-        <footer class="page-footer"><span>DataLab <b>·</b> Aprende a pensar antes de crear tablas.</span><span>VERSIÓN 1.1</span></footer>
+        <footer class="page-footer"><span>EffLab <b>·</b> Aprende a pensar antes de crear tablas.</span><span>INSPIRADO POR FABIAN</span></footer>
       </section>
 
       <section class="view lesson-view" id="lessonView">
@@ -176,8 +177,22 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
+
+  <section class="glossary-modal" id="glossaryModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
+    <button class="glossary-backdrop" type="button" data-glossary-close aria-label="Cerrar glosario"></button>
+    <div class="glossary-panel">
+      <header class="glossary-header"><div><span class="eyebrow">CONSULTA RÁPIDA</span><h2 id="glossaryTitle">Diccionario de bases de datos</h2><p>Palabras y siglas explicadas desde cero, con ejemplos sencillos.</p></div><button type="button" class="glossary-close" data-glossary-close aria-label="Cerrar">✕</button></header>
+      <label class="glossary-search"><span>⌕</span><input id="glossarySearch" type="search" placeholder="Buscar PK, UNIQUE, JOIN..." autocomplete="off"></label>
+      <div class="glossary-categories" id="glossaryCategories">
+        <button type="button" class="active" data-glossary-category="Todos">Todos</button><button type="button" data-glossary-category="Fundamentos">Fundamentos</button><button type="button" data-glossary-category="Claves">Claves</button><button type="button" data-glossary-category="Relaciones">Relaciones</button><button type="button" data-glossary-category="Reglas">Reglas</button><button type="button" data-glossary-category="SQL">SQL</button>
+      </div>
+      <div class="glossary-results" id="glossaryResults" aria-live="polite"></div>
+      <footer class="glossary-credit">EFFLAB <span>·</span> Inspirado por Fabian</footer>
+    </div>
+  </section>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js?v=20261129-2"></script>
-  <script src="js/app.js?v=20261201-07"></script>
+  <script src="js/app.js?v=20261201-08"></script>
 </body>
 </html>
