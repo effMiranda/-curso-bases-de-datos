@@ -190,7 +190,17 @@ document.addEventListener("keydown",e=>{
 });
 document.addEventListener("click",e=>{const home=e.target.closest("[data-home], [data-view=\"inicio\"]");if(home){e.preventDefault();showHome();return}const l=e.target.closest("[data-lesson]");if(l){openLesson(Number(l.dataset.lesson));return}const c=e.target.closest("[data-open-lesson]");if(c)openLesson(Number(c.dataset.openLesson))});
 $("#continueBtn").addEventListener("click",()=>openLesson(currentLesson));
-$("#menuToggle").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+
+function setSidebarOpen(open){
+ $("#sidebar").classList.toggle("open",open);
+ $("#sidebarBackdrop").classList.toggle("visible",open);
+ $("#menuToggle").setAttribute("aria-expanded",String(open));
+}
+$("#menuToggle").addEventListener("click",()=>setSidebarOpen(!$("#sidebar").classList.contains("open")));
+$("#sidebarClose").addEventListener("click",()=>setSidebarOpen(false));
+$("#sidebarBackdrop").addEventListener("click",()=>setSidebarOpen(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")setSidebarOpen(false)});
+
 function setDataLabTheme(dark){
  document.body.classList.toggle("dark",dark);localStorage.setItem("datalab-theme",dark?"dark":"light");
  const label=dark?"Modo claro":"Modo oscuro",t=$("#authThemeToggle");
