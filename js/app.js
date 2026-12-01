@@ -337,9 +337,15 @@ $("#testUserList").addEventListener("click",async e=>{
   if(en.error)throw new Error("No se pudo borrar la matrícula: "+en.error.message);
   const u=await supabaseClient.from("course_test_users").delete().eq("id",id).select("id,full_name");
   if(u.error)throw new Error("Supabase rechazó la eliminación del usuario: "+u.error.message);
-  if(!u.data||u.data.length===0)throw new Error("Supabase no eliminó el usuario. Lo más probable es que falte permiso DELETE (política RLS) en course_test_users. Revisa las políticas de esa tabla.");
+  if(!u.data||u.data.length===0)throw new Error("Supabase no confirmó ninguna fila eliminada para el ID "+id+". Puede ser un permiso RLS o un ID que no coincide.");
+  // Verificación independiente: consultar el mismo ID después del DELETE.
+  const check=await supabaseClient.from("course_test_users").select("id,full_name").eq("id",id).maybeSingle();
+  if(check.error)throw new Error("El DELETE respondió, pero falló la verificación posterior: "+check.error.message);
+  if(check.data)throw new Error("FALLO CONFIRMADO: Supabase todavía devuelve el usuario '"+check.data.full_name+"' (ID "+id+"). El borrado no quedó aplicado; revisar política RLS/DELETE o triggers de la tabla.");
   await refreshTestUsers();
-  courseAuthMessage("Usuario "+(u.data[0].full_name||"")+" eliminado correctamente.",true);
+  const stillInList=Array.from($("#testUserList").querySelectorAll("[data-test-user]")).some(el=>String(el.dataset.testUser)===String(id));
+  if(stillInList)throw new Error("La base de datos ya no devuelve el usuario, pero la lista de pantalla todavía lo muestra. Es un problema de actualización visual; recarga la página.");
+  courseAuthMessage("Verificado: '"+(u.data[0].full_name||"Usuario")+"' ya no existe en course_test_users. Se confirmó el borrado y la lista se actualizó.",true);
  }catch(err){
   console.error("DataLab / eliminación:",err);
   courseAuthMessage("No se pudo eliminar: "+(err.message||String(err)));
