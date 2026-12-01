@@ -331,11 +331,20 @@ $("#testUserList").addEventListener("click",async e=>{
  if(!confirm("¿Eliminar definitivamente a "+user.full_name+" y también su matrícula y progreso?"))return;
  btn.disabled=true;courseAuthMessage("Eliminando usuario y sus datos…",true);
  try{
-  const p=await supabaseClient.from("course_test_progress").delete().eq("user_id",id);if(p.error)throw p.error;
-  const en=await supabaseClient.from("course_test_enrollments").delete().eq("user_id",id);if(en.error)throw en.error;
-  const u=await supabaseClient.from("course_test_users").delete().eq("id",id);if(u.error)throw u.error;
-  await refreshTestUsers();courseAuthMessage("Usuario eliminado correctamente.",true);
- }catch(err){console.error("DataLab / eliminación:",err);courseAuthMessage("No se pudo eliminar: "+(err.message||String(err)));btn.disabled=false;}
+  const p=await supabaseClient.from("course_test_progress").delete().eq("user_id",id).select("user_id");
+  if(p.error)throw new Error("No se pudo borrar el progreso: "+p.error.message);
+  const en=await supabaseClient.from("course_test_enrollments").delete().eq("user_id",id).select("user_id");
+  if(en.error)throw new Error("No se pudo borrar la matrícula: "+en.error.message);
+  const u=await supabaseClient.from("course_test_users").delete().eq("id",id).select("id,full_name");
+  if(u.error)throw new Error("Supabase rechazó la eliminación del usuario: "+u.error.message);
+  if(!u.data||u.data.length===0)throw new Error("Supabase no eliminó el usuario. Lo más probable es que falte permiso DELETE (política RLS) en course_test_users. Revisa las políticas de esa tabla.");
+  await refreshTestUsers();
+  courseAuthMessage("Usuario "+(u.data[0].full_name||"")+" eliminado correctamente.",true);
+ }catch(err){
+  console.error("DataLab / eliminación:",err);
+  courseAuthMessage("No se pudo eliminar: "+(err.message||String(err)));
+  btn.disabled=false;
+ }
 });
 $("#testUserList").addEventListener("change",async e=>{
  const select=e.target.closest("[data-enroll-user]");if(!select)return;
