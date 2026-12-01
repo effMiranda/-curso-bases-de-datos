@@ -545,3 +545,10 @@ body.dark .capstone-map small,body.dark .capstone-rubric p{color:#a6b3c8}
 body.dark .test-user-delete{background:#321f2a;color:#ffb5bd;border-color:#74404b}
 body.dark .test-user-delete:hover{background:#482832}
 body.dark :focus-visible{outline-color:#aa9eff}
+
+
+/* Control de apariencia persistente, visible en todas las vistas del curso */
+.global-theme-toggle{position:fixed;right:20px;bottom:20px;z-index:9999;display:flex;align-items:center;gap:8px;border:1px solid var(--line,#dce2ec);border-radius:999px;padding:11px 15px;background:var(--surface,#fff);color:var(--ink,#18243a);box-shadow:0 8px 28px #07132630;font:800 12px Manrope,sans-serif;cursor:pointer;transition:transform .18s,background .18s}
+.global-theme-toggle:hover{transform:translateY(-2px)}
+body.dark .global-theme-toggle{background:#1a2940;color:#edf2fb;border-color:#40516c}
+@media(max-width:520px){.global-theme-toggle{right:12px;bottom:12px;padding:10px 13px}}
