@@ -32,7 +32,7 @@ async function executeSql(){
  finally{runBtn.disabled=false}
 }
 async function start(){
- try{setStatus('Preparando PostgreSQL…');db=await PGlite.create('idb://efflab-postgres-student-v1');await db.waitReady;setStatus('PostgreSQL listo · guardado local','ready');runBtn.disabled=false;message.textContent='Base de datos lista. Ejecuta tu primera consulta.';await refreshSchema()}
+ try{const studentId=sessionStorage.getItem('efflab-active-user-id');if(!studentId){setStatus('Inicia sesión en EffLab primero','error');message.textContent='Vuelve al curso, selecciona tu usuario y abre SQL Studio desde el menú. Así tu base queda separada de la de otros alumnos.';return;}setStatus('Preparando PostgreSQL…');db=await PGlite.create('idb://efflab-postgres-'+encodeURIComponent(studentId));await db.waitReady;setStatus('PostgreSQL listo · guardado local','ready');runBtn.disabled=false;message.textContent='Base de datos lista. Ejecuta tu primera consulta.';await refreshSchema()}
  catch(e){console.error(e);setStatus('No se pudo iniciar PostgreSQL','error');message.textContent='Error al iniciar el motor: '+e.message}
 }
 runBtn.addEventListener('click',executeSql);
