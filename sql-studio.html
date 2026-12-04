@@ -22,7 +22,8 @@
 
 INSERT INTO usuarios (nombre, correo)
 VALUES ('Pedro', 'pedro@ejemplo.cl'),
-       ('María', 'maria@ejemplo.cl');
+       ('María', 'maria@ejemplo.cl')
+ON CONFLICT (correo) DO NOTHING;
 
 SELECT * FROM usuarios;</textarea><div class="editor-actions"><span id="queryMessage" role="status">Puedes editar este ejemplo y ejecutarlo.</span><button id="runSql" type="button" disabled>▶ Ejecutar SQL</button></div></div>
 <div class="studio-panel results-panel"><div class="panel-title"><span>RESULTADOS</span><span id="resultMeta">Esperando consulta</span></div><div id="queryResults" class="query-results"><div class="empty-state"><b>⌘</b><p>Los resultados de tus consultas aparecerán aquí.</p></div></div></div>
