@@ -1,7 +1,7 @@
 import { PGlite } from 'https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.3.14/dist/index.js';
 const $=s=>document.querySelector(s);
 const editor=$('#sqlEditor'),runBtn=$('#runSql'),status=$('#engineStatus'),message=$('#queryMessage'),results=$('#queryResults'),meta=$('#resultMeta'),tree=$('#schemaTree');
-let db;
+let db,studentId,activeDataDir;
 function setStatus(text,kind=''){status.textContent=text;status.className='engine-status '+kind;}
 function renderResults(resultSets){
  results.replaceChildren();let shown=0;
@@ -32,10 +32,43 @@ async function executeSql(){
  finally{runBtn.disabled=false}
 }
 async function start(){
- try{const studentId=sessionStorage.getItem('efflab-active-user-id');if(!studentId){setStatus('Inicia sesión en EffLab primero','error');message.textContent='Vuelve al curso, selecciona tu usuario y abre SQL Studio desde el menú. Así tu base queda separada de la de otros alumnos.';return;}setStatus('Preparando PostgreSQL…');db=await PGlite.create('idb://efflab-postgres-'+encodeURIComponent(studentId));await db.waitReady;setStatus('PostgreSQL listo · guardado local','ready');runBtn.disabled=false;message.textContent='Base de datos lista. Ejecuta tu primera consulta.';await refreshSchema()}
+ try{studentId=sessionStorage.getItem('efflab-active-user-id');if(!studentId){setStatus('Inicia sesión en EffLab primero','error');message.textContent='Vuelve al curso, selecciona tu usuario y abre SQL Studio desde el menú. Así tu base queda separada de la de otros alumnos.';return;}setStatus('Preparando PostgreSQL…');activeDataDir=localStorage.getItem('efflab-pglite-db-'+studentId)||('idb://efflab-postgres-'+encodeURIComponent(studentId));db=await PGlite.create(activeDataDir);await db.waitReady;setStatus('PostgreSQL listo · guardado local','ready');runBtn.disabled=false;message.textContent='Base de datos lista. Ejecuta tu primera consulta.';await refreshSchema()}
  catch(e){console.error(e);setStatus('No se pudo iniciar PostgreSQL','error');message.textContent='Error al iniciar el motor: '+e.message}
 }
+
+async function exportBackup(){
+ if(!db)return;
+ try{
+  message.textContent='Preparando respaldo…';
+  const file=await db.dumpDataDir('gzip');
+  const url=URL.createObjectURL(file),a=document.createElement('a');
+  a.href=url;a.download='efflab-postgres-'+studentId+'-'+new Date().toISOString().slice(0,10)+'.tar.gz';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  message.textContent='Respaldo descargado. Guárdalo en un lugar seguro.';
+ }catch(e){message.textContent='No se pudo crear el respaldo: '+e.message}
+}
+async function importBackup(file){
+ if(!file||!studentId)return;
+ if(!confirm('Se restaurará este respaldo como tu base activa. La base actual no se borrará, pero dejará de ser la activa. ¿Continuar?'))return;
+ try{
+  message.textContent='Restaurando respaldo…';runBtn.disabled=true;
+  const newDataDir='idb://efflab-postgres-'+encodeURIComponent(studentId)+'-restored-'+Date.now();
+  const restored=await PGlite.create(newDataDir,{loadDataDir:file});
+  await restored.waitReady;
+  const previous=db;db=restored;activeDataDir=newDataDir;
+  localStorage.setItem('efflab-pglite-db-'+studentId,newDataDir);
+  await previous.close();
+  await refreshSchema();
+  message.textContent='Respaldo restaurado correctamente. Esta es ahora tu base activa.';
+  setStatus('PostgreSQL listo · respaldo restaurado','ready');
+ }catch(e){console.error(e);message.textContent='No se pudo restaurar el respaldo: '+e.message;setStatus('Error al restaurar','error')}
+ finally{runBtn.disabled=false}
+}
+
 runBtn.addEventListener('click',executeSql);
+$('#exportBackup').addEventListener('click',exportBackup);
+$('#importBackup').addEventListener('click',()=>$('#backupFile').click());
+$('#backupFile').addEventListener('change',e=>{const file=e.target.files?.[0];if(file)importBackup(file);e.target.value='';});
 editor.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();executeSql()}});
 $('#refreshSchema').addEventListener('click',refreshSchema);
 document.querySelectorAll('[data-example]').forEach(btn=>btn.addEventListener('click',()=>{editor.value=btn.dataset.example;editor.focus()}));
