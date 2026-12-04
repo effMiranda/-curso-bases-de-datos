@@ -1,4 +1,4 @@
-import { PGlite } from 'https://esm.sh/@electric-sql/pglite@0.3.14';
+import { PGlite } from 'https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.3.14/dist/index.js';
 const $=s=>document.querySelector(s);
 const editor=$('#sqlEditor'),runBtn=$('#runSql'),status=$('#engineStatus'),message=$('#queryMessage'),results=$('#queryResults'),meta=$('#resultMeta'),tree=$('#schemaTree');
 let db;
