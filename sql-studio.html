@@ -12,7 +12,7 @@
 <main class="studio-wrap">
 <section class="studio-intro"><div class="eyebrow">LABORATORIO PRÁCTICO · MOTOR REAL</div><h1>Tu espacio para <em>crear bases de datos.</em></h1><p>Escribe SQL, crea tablas, relaciona información y prueba consultas. Tu base de práctica se conserva en este navegador.</p></section>
 <div class="studio-grid">
-<aside class="studio-panel explorer"><div class="panel-title"><span>EXPLORADOR</span><button id="refreshSchema" type="button">Actualizar</button></div><div class="db-name"><span class="db-led"></span> PostgreSQL · mi_base</div><div id="schemaTree" class="schema-tree"><p class="muted">Conectando…</p></div><div class="explorer-actions"><button id="sampleBtn" type="button">Cargar ejemplo</button><button id="resetBtn" class="danger" type="button">Reiniciar base</button></div></aside>
+<aside class="studio-panel explorer"><div class="panel-title"><span>EXPLORADOR</span><button id="refreshSchema" type="button">Actualizar</button></div><div class="db-name"><span class="db-led"></span> PostgreSQL · mi_base</div><div id="schemaTree" class="schema-tree"><p class="muted">Conectando…</p></div><div class="explorer-actions"><button id="sampleBtn" type="button">Cargar ejemplo</button><button id="exportBackup" type="button">↓ Descargar respaldo</button><button id="importBackup" type="button">↑ Restaurar respaldo</button><input id="backupFile" type="file" accept=".gz,.tar,.tgz,application/gzip" hidden><button id="resetBtn" class="danger" type="button">Reiniciar base</button></div></aside>
 <section class="workspace">
 <div class="studio-panel editor-panel"><div class="panel-title"><span>EDITOR SQL</span><span class="shortcut">Ctrl + Enter para ejecutar</span></div><label class="sr-only" for="sqlEditor">Consulta SQL</label><textarea id="sqlEditor" spellcheck="false" autocapitalize="off">CREATE TABLE usuarios (
   id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -29,7 +29,7 @@ SELECT * FROM usuarios;</textarea><div class="editor-actions"><span id="queryMes
 <div class="studio-panel results-panel"><div class="panel-title"><span>RESULTADOS</span><span id="resultMeta">Esperando consulta</span></div><div id="queryResults" class="query-results"><div class="empty-state"><b>⌘</b><p>Los resultados de tus consultas aparecerán aquí.</p></div></div></div>
 <div class="studio-panel help-panel"><b>Prueba estas instrucciones</b><div class="quick-examples"><button data-example="SELECT * FROM usuarios;" type="button">Ver todos los usuarios</button><button data-example="INSERT INTO usuarios (nombre, correo) VALUES ('Ana', 'ana@ejemplo.cl') RETURNING *;" type="button">Insertar un usuario</button><button data-example="SELECT COUNT(*) AS total_usuarios FROM usuarios;" type="button">Contar usuarios</button><button data-example="\dt" type="button">Listar tablas (alternativa: explorador)</button></div><p>Este laboratorio utiliza PostgreSQL real mediante PGlite. No está conectado a SAP, WMS ni a sistemas de producción.</p></div>
 </section></div>
-<footer>EFFLAB · Inspirado por Fabian <span>Los datos se guardan localmente en este navegador.</span></footer>
+<footer>EFFLAB · Inspirado por Fabian <span>Los datos se guardan localmente. Descarga respaldos para trasladarlos a otro dispositivo.</span></footer>
 </main>
 <script type="module" src="js/sql-studio.js?v=20261204-1"></script>
 </body></html>
