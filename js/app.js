@@ -300,6 +300,7 @@ async function openCourseFor(user){
  // Navegar primero: el acceso al contenido no debe depender de que la
  // consulta opcional del progreso responda correctamente.
  currentUser=user;
+ sessionStorage.setItem("efflab-active-user-id",String(user.id));
  $("#courseAuth").hidden=true;
  $("#courseApp").hidden=false;
  $("#courseUserAvatar").textContent=(user.full_name||"U").trim().charAt(0).toUpperCase();
@@ -321,6 +322,7 @@ async function openCourseFor(user){
  buttons.forEach(button=>button.disabled=false);
 }
 function closeTestUser(){
+ sessionStorage.removeItem("efflab-active-user-id");
  currentUser=null;courseOpening=false;
  $("#courseApp").hidden=true;$("#courseAuth").hidden=false;
  $("#lessonView").classList.remove("active");
@@ -334,6 +336,7 @@ window.dataLabEnterClick=function(userId){
  const user=testUsers.find(u=>String(u.id)===String(userId));
  if(!user){courseAuthMessage("Clic detectado, pero no se encontró el usuario.");return;}
  currentUser=user;
+ sessionStorage.setItem("efflab-active-user-id",String(user.id));
  $("#courseAuth").hidden=true;
  $("#courseApp").hidden=false;
  $("#courseUserAvatar").textContent=(user.full_name||"U").trim().charAt(0).toUpperCase();
